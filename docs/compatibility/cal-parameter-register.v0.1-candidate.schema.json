@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/schemas/rgd-calibration/reconciliation/0.1-candidate",
+  "title": "CAL-SCHEMA-01A review register",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "scope",
+    "pins",
+    "authority",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0-candidate"
+    },
+    "status": {
+      "const": "review_only_non_normative"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "core",
+        "cal_package",
+        "core_cal_review",
+        "evol_c3",
+        "evol_c5"
+      ],
+      "properties": {
+        "core": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "cal_package": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "core_cal_review": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "evol_c3": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "evol_c5": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_schema_changed",
+        "physical_calibration_certified",
+        "actuation_enabled",
+        "publication_authorized"
+      ],
+      "properties": {
+        "canonical_schema_changed": {
+          "const": false
+        },
+        "physical_calibration_certified": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "publication_authorized": {
+          "const": false
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "pointer"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^(spec|contracts)/[^\\\\]+$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/"
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "family",
+        "meaning",
+        "value_type",
+        "unit",
+        "frame",
+        "canonical_paths",
+        "related_core_paths",
+        "cal_contract_paths",
+        "support",
+        "contract_owner",
+        "validation_method",
+        "dependencies",
+        "historical_compatibility",
+        "standard_disposition"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.]+$"
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frame": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonical_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "related_core_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "cal_contract_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "support": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "inventory_unit",
+            "preview_operation",
+            "evidence_files"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "ephemeral_candidate",
+                "experimental_only",
+                "legacy_declaration_only",
+                "passive_inventory_and_scalar_preview",
+                "passive_inventory_only",
+                "planned",
+                "profile_candidate",
+                "reference_check_only",
+                "scalar_preview_only",
+                "shared_owner_review"
+              ]
+            },
+            "inventory_unit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "preview_operation": {
+              "enum": [
+                null,
+                "additive_delta",
+                "absolute_override",
+                "multiplicative_factor"
+              ]
+            },
+            "evidence_files": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "contract_owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dependencies": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "historical_compatibility": {
+          "type": "string",
+          "minLength": 1
+        },
+        "standard_disposition": {
+          "enum": [
+            "retain_existing",
+            "clarify_existing",
+            "versioned_extension",
+            "shared_owner_contract",
+            "derived_artifact",
+            "no_new_canonical_field"
+          ]
+        }
+      }
+    }
+  }
+}
