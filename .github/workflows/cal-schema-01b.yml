@@ -1,0 +1,60 @@
+name: CAL-SCHEMA-01B instance and twin architecture review
+on:
+  pull_request:
+    paths:
+      - 'docs/compatibility/cal-instance-twin-review*'
+      - 'docs/CAL_SCHEMA_01B_INSTANCE_ARCHITECTURE.md'
+      - 'scripts/check_cal_instance_twin_review.py'
+      - 'tests/test_cal_instance_twin_review.py'
+      - '.github/workflows/cal-schema-01b.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/compatibility/cal-instance-twin-review*'
+      - 'docs/CAL_SCHEMA_01B_INSTANCE_ARCHITECTURE.md'
+      - 'scripts/check_cal_instance_twin_review.py'
+      - 'tests/test_cal_instance_twin_review.py'
+      - '.github/workflows/cal-schema-01b.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: afe1a831b950a4e6560f0285a0103fc4eaa343b7
+          path: _schema01b/core
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: 292d42aab5e04392b736693233811734bffb603e
+          path: _schema01b/cal
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 4a14e72e0642d4a9345641f5aad70893daf20e8a
+          path: _schema01b/evol
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 4286f632120d94d8f042737fcf5ce92e55adaeb4
+          path: _schema01b/identity
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -B -m unittest discover -s tests -p test_cal_instance_twin_review.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_instance_twin_review.py -v
+      - run: python -B scripts/check_cal_instance_twin_review.py --core _schema01b/core --cal _schema01b/cal --evol _schema01b/evol --identity _schema01b/identity

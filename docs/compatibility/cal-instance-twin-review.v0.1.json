@@ -1,0 +1,318 @@
+{
+  "schema_version": "0.1.0-review",
+  "status": "non_normative_design_review",
+  "pins": {
+    "core": "afe1a831b950a4e6560f0285a0103fc4eaa343b7",
+    "cal": "292d42aab5e04392b736693233811734bffb603e",
+    "register": "4c0276bf76c3487f5711972841ab09321f4474dc",
+    "evol": "4a14e72e0642d4a9345641f5aad70893daf20e8a",
+    "identity": "4286f632120d94d8f042737fcf5ce92e55adaeb4",
+    "twins": "a765990f6e91391ec6b44335f7ce5880be88753e",
+    "twins_runtime": "ef172ece9e7ce86743d83d7cb606e65b3c7f134a"
+  },
+  "scope": "calibration change routing, logical RGD composition and DDTIP physical comparison vocabulary; not executable ABI",
+  "authority": {
+    "normative": false,
+    "identity_issued": false,
+    "as_built_accepted": false,
+    "physical_calibration_certified": false,
+    "actuation_enabled": false
+  },
+  "roles": [
+    {
+      "role": "design",
+      "owner": "Core/Forge",
+      "reference": "exact source-root profile + digest; immutable nominal artifact",
+      "boundary": "canonical source V1; not a physical enrollment"
+    },
+    {
+      "role": "as_built",
+      "owner": "EVOL + external accepted-head authority",
+      "reference": "record_id + record_digest + digest_profile",
+      "boundary": "declared inventory, no implied acceptance"
+    },
+    {
+      "role": "calibration",
+      "owner": "CAL + external reviewer",
+      "reference": "exact immutable profile revision + qualified digest + scope",
+      "boundary": "measurement/correction validity distinct from applicability"
+    },
+    {
+      "role": "evidence",
+      "owner": "RI/History/CAL according to producer",
+      "reference": "exact source/artifact ref + digest + schema/version + observation context",
+      "boundary": "raw evidence may be external; unavailable stays unknown"
+    },
+    {
+      "role": "embodiment_association",
+      "owner": "Core-C/Identity",
+      "reference": "existing exact EmbodimentAssociationClaim and referenced records",
+      "boundary": "linkage not verification; no new ID namespace"
+    },
+    {
+      "role": "visual",
+      "owner": "Core visual asset owner",
+      "reference": "exact visual manifest digest and asset bindings",
+      "boundary": "appearance not physical geometry certificate"
+    },
+    {
+      "role": "policy",
+      "owner": "Core/Somatic/Safety",
+      "reference": "exact policy revision/receipt reference",
+      "boundary": "portable declarations do not grant current authority"
+    },
+    {
+      "role": "derived_twin",
+      "owner": "DDTIP consumer / model reconstruction owner",
+      "reference": "exact design, accepted body/calibration, mapping and derivation context",
+      "boundary": "derived representation not second editable authority"
+    },
+    {
+      "role": "package",
+      "owner": "Core/Forge owner",
+      "reference": "future manifest binding exact role references + packaging revision",
+      "boundary": "no new hash/ID scheme in this proposal"
+    }
+  ],
+  "change_matrix": [
+    {
+      "id": "calibration_reestimate",
+      "trigger": "New estimate from same recorded inputs; no approved change",
+      "evol": "none",
+      "design": "retain",
+      "as_built": "retain",
+      "calibration": "candidate_only",
+      "identity": "retain",
+      "context": "historical_review",
+      "package_revision": "no",
+      "notes": "No physical event. A new estimate/evidence artifact may be stored; do not replace current profile."
+    },
+    {
+      "id": "calibration_commit",
+      "trigger": "Reviewed new correction with unchanged physical inventory",
+      "evol": "none",
+      "design": "retain",
+      "as_built": "retain",
+      "calibration": "new_reviewed_revision",
+      "identity": "retain",
+      "context": "refresh_if_context_changed",
+      "package_revision": "yes",
+      "notes": "New immutable CAL revision and package/context projection; no EVOL event or new body identity. External runtime review of affected dependencies."
+    },
+    {
+      "id": "historical_evidence_reconciliation",
+      "trigger": "Recovered metadata, corrected claims about an old measurement",
+      "evol": "none",
+      "design": "retain",
+      "as_built": "retain",
+      "calibration": "candidate_only",
+      "identity": "retain",
+      "context": "historical_review",
+      "package_revision": "no",
+      "notes": "Record provenance and uncertainty separately; never rewrite prior bytes or claim a physical intervention."
+    },
+    {
+      "id": "observed_drift",
+      "trigger": "New residual or wear observation without established structural change",
+      "evol": "none",
+      "design": "retain",
+      "as_built": "retain",
+      "calibration": "review_required",
+      "identity": "retain",
+      "context": "refresh_if_context_changed",
+      "package_revision": "no",
+      "notes": "Condition/observation and revalidation recommendation; unexplained difference is not proof of mutation."
+    },
+    {
+      "id": "temporary_pose_or_load",
+      "trigger": "Ordinary pose, reversible motion or operating load",
+      "evol": "none",
+      "design": "retain",
+      "as_built": "retain",
+      "calibration": "review_if_outside_validity",
+      "identity": "retain",
+      "context": "runtime_only",
+      "package_revision": "no",
+      "notes": "Runtime/observation scope; no durable body or CAL revision solely from motion or load."
+    },
+    {
+      "id": "inventory_correction",
+      "trigger": "Substantive correction/discovery of declared slot or mount inventory, not a claim of work",
+      "evol": "inventory_correction_event",
+      "design": "retain",
+      "as_built": "new_if_material_declared_delta",
+      "calibration": "review_required",
+      "identity": "review_association",
+      "context": "review_required",
+      "package_revision": "yes",
+      "notes": "EVOL InventoryCorrectionEvent; preserve knowledge time vs physical event time. No invented installation event."
+    },
+    {
+      "id": "component_replacement",
+      "trigger": "Reported replacement, including same model, with changed declared component identity",
+      "evol": "hardware_mutation_event",
+      "design": "retain",
+      "as_built": "new_if_material_declared_delta",
+      "calibration": "review_required",
+      "identity": "review_association",
+      "context": "review_required",
+      "package_revision": "yes",
+      "notes": "Slot identity may remain; component identity claim belongs to new unit. Exact AsBuilt successor requires declared material delta and evidence."
+    },
+    {
+      "id": "physical_relocation",
+      "trigger": "Reported physical relocation with changed mount declaration",
+      "evol": "hardware_mutation_event",
+      "design": "retain",
+      "as_built": "new_if_material_declared_delta",
+      "calibration": "review_required",
+      "identity": "review_association",
+      "context": "review_required",
+      "package_revision": "yes",
+      "notes": "Not just recalculating an extrinsic delta. Recheck relative frames and dependent CAL scopes."
+    },
+    {
+      "id": "repair_without_inventory_delta",
+      "trigger": "Reported maintenance/repair on unchanged declared component",
+      "evol": "hardware_mutation_event",
+      "design": "retain",
+      "as_built": "retain_or_unknown",
+      "calibration": "review_required",
+      "identity": "review_if_context_changed",
+      "context": "review_required",
+      "package_revision": "yes",
+      "notes": "EVOL report may legitimately have no successor. Absence of successor is not absence of work."
+    },
+    {
+      "id": "failed_or_unknown_intervention",
+      "trigger": "Reported partial, failed or unknown work",
+      "evol": "hardware_mutation_event",
+      "design": "retain",
+      "as_built": "retain_or_unknown",
+      "calibration": "review_required",
+      "identity": "review_if_context_changed",
+      "context": "review_required",
+      "package_revision": "yes",
+      "notes": "Only reported completed operations may supply result slots; do not infer unchanged physical state."
+    },
+    {
+      "id": "structural_deformation",
+      "trigger": "Reported permanent physical deformation with explicit configuration artifact",
+      "evol": "hardware_mutation_event",
+      "design": "retain",
+      "as_built": "new_if_material_declared_delta",
+      "calibration": "review_required",
+      "identity": "review_association",
+      "context": "review_required",
+      "package_revision": "yes",
+      "notes": "Condition alone not enough; structural intervention/configuration review is required."
+    },
+    {
+      "id": "design_revision",
+      "trigger": "Intentional new nominal model revision; no physical intervention asserted",
+      "evol": "cross_model_review_only",
+      "design": "new_design_revision",
+      "as_built": "review_mapping",
+      "calibration": "review_required",
+      "identity": "review_association",
+      "context": "review_required",
+      "package_revision": "yes",
+      "notes": "No cross-model CAL transfer. Actual retrofit, if reported, has separate EVOL case."
+    },
+    {
+      "id": "visual_asset_revision",
+      "trigger": "Changed mesh or derived visualization without physical inventory change",
+      "evol": "none",
+      "design": "retain_or_new_if_design_source_changed",
+      "as_built": "retain",
+      "calibration": "retain_or_review_dependencies",
+      "identity": "retain",
+      "context": "refresh_if_context_changed",
+      "package_revision": "yes",
+      "notes": "Visual asset identity separate. If canonical source bytes change V1 changes; visual match is not metrology."
+    },
+    {
+      "id": "reboot",
+      "trigger": "New boot/runtime session without physical work",
+      "evol": "none",
+      "design": "retain",
+      "as_built": "retain",
+      "calibration": "review_boot_scope",
+      "identity": "retain",
+      "context": "runtime_only",
+      "package_revision": "no",
+      "notes": "New boot/session/runtime per Core-C; no automatic Life or robot identity change."
+    },
+    {
+      "id": "unexplained_mismatch",
+      "trigger": "Missing evidence, contradictory data or unexplained difference",
+      "evol": "undetermined_review",
+      "design": "retain",
+      "as_built": "retain_or_unknown",
+      "calibration": "review_required",
+      "identity": "review_if_context_changed",
+      "context": "review_required",
+      "package_revision": "no",
+      "notes": "Do not manufacture an EVOL event, identity change, or approved calibration."
+    },
+    {
+      "id": "life_rebinding",
+      "trigger": "External request to bind or transfer Life to another physical body",
+      "evol": "external_identity_review",
+      "design": "review_model",
+      "as_built": "review_mapping",
+      "calibration": "review_required",
+      "identity": "external_identity_authority_only",
+      "context": "review_required",
+      "package_revision": "yes",
+      "notes": "No auto Life issuance or robot ID assignment by CAL; exact authorized binding/association and owner fencing required."
+    },
+    {
+      "id": "calibration_with_physical_adjustment",
+      "trigger": "Guided calibration includes reported mechanical adjustment changing declared physical inventory",
+      "evol": "hardware_mutation_event",
+      "design": "retain",
+      "as_built": "new_if_material_declared_delta",
+      "calibration": "review_required",
+      "identity": "review_association",
+      "context": "review_required",
+      "package_revision": "yes",
+      "notes": "Split physical action report from measurement and later approved CAL revision; no direct hardware commands from CAL."
+    }
+  ],
+  "comparison_dimensions": {
+    "comparison_basis": [
+      "nominal_to_effective",
+      "effective_to_observed",
+      "nominal_to_observed"
+    ],
+    "evidence_state": [
+      "not_observed",
+      "unresolved",
+      "incompatible",
+      "stale",
+      "declared_comparable"
+    ],
+    "numerical_result": [
+      "not_assessed",
+      "within_declared_tolerance",
+      "outside_declared_tolerance",
+      "indeterminate"
+    ],
+    "difference_origin": [
+      "unspecified",
+      "declared_design_instance_delta",
+      "reported_mutation",
+      "inventory_correction",
+      "observed_condition",
+      "derived_representation"
+    ],
+    "disposition": [
+      "review_required",
+      "historical_only",
+      "candidate_explained",
+      "owner_review_required"
+    ],
+    "notes": "Dimensions independent. No comparison creates authority, accepted physical equivalence or a valid calibration. Candidate comparison uses externally supplied conservative error bound and tolerance, no defaults. No global twin score."
+  }
+}

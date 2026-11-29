@@ -11,6 +11,7 @@ This file is a brief milestone index. The checklist contains acceptance gates, d
 | CAL-RI-01 | RI consumer-reference sidecar (CAL PR #5, RI PR #4 upstream) | **Merged as opt-in Rust feature**; upstream RI Draft; no runtime authority |
 | CAL-0.3 OCCHI | Optional experimental stereo/OpenCV tooling (CAL PR #4) | **Merged as isolated experiment**; no physical verification or module release |
 | CAL-SCHEMA-01A | [Canonical parameter register and Core/EVOL owner review](CAL_SCHEMA_01A_PARAMETER_RECONCILIATION.md) | Candidate / CI review |
+| CAL-SCHEMA-01B | [Instance/source-of-truth and twin alignment architecture](CAL_SCHEMA_01B_INSTANCE_ARCHITECTURE.md) | Candidate / owner review |
 | CAL-0.3A | Offline guided session engine and typed metrology contracts | Planned |
 | CAL-0.3B | Guided joint/encoder/zero/reference procedures | Planned |
 | CAL-0.3C | Guided camera, IMU, force/contact and temporal alignment | Planned |
