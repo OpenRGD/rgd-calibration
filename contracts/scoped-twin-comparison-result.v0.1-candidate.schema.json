@@ -1,0 +1,408 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison-result/0.1-candidate",
+  "title": "CAL scoped twin diagnostic result — not an authority record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_raw_sha256",
+    "basis",
+    "reference_artifact",
+    "target_artifact",
+    "reference_scope",
+    "target_scope",
+    "difference_origin",
+    "evidence_state",
+    "reasons",
+    "metrics",
+    "categorical_result",
+    "review_disposition",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.scoped-twin-comparison-result.v0.1-candidate"
+    },
+    "request_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "basis": {
+      "enum": [
+        "nominal_to_effective",
+        "effective_to_observed",
+        "nominal_to_observed"
+      ]
+    },
+    "reference_artifact": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target_artifact": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reference_scope": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Scope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target_scope": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Scope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "difference_origin": {
+      "enum": [
+        "unspecified",
+        "declared_design_instance_delta",
+        "reported_mutation",
+        "inventory_correction",
+        "observed_condition",
+        "derived_representation"
+      ]
+    },
+    "evidence_state": {
+      "enum": [
+        "declared_comparable",
+        "not_assessed"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "maxItems": 32
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Metric"
+      },
+      "minItems": 0,
+      "maxItems": 256
+    },
+    "categorical_result": {
+      "enum": [
+        "not_assessed",
+        "equal_declared_symbol",
+        "different_declared_symbol"
+      ]
+    },
+    "review_disposition": {
+      "const": "review_required"
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_verified",
+        "artifact_resolved",
+        "identity_verified",
+        "applicability_verified",
+        "metrology_certified",
+        "twin_equivalence_verified",
+        "history_committed",
+        "actuation_enabled"
+      ],
+      "properties": {
+        "source_verified": {
+          "const": false
+        },
+        "artifact_resolved": {
+          "const": false
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "applicability_verified": {
+          "const": false
+        },
+        "metrology_certified": {
+          "const": false
+        },
+        "twin_equivalence_verified": {
+          "const": false
+        },
+        "history_committed": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Decimal": {
+      "type": "string",
+      "maxLength": 26,
+      "pattern": "^-?(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,12})?(?![\\s\\S])"
+    },
+    "ArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "raw_sha256"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "AsBuiltRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "record_digest",
+        "digest_profile"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "digest_profile": {
+          "const": "EVOL_V02_PYTHON_SORTED_JSON_SHA256"
+        }
+      }
+    },
+    "Scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "instance_scope",
+        "as_built_revision",
+        "component_ref",
+        "family_id",
+        "parameter_ref",
+        "comparison_context"
+      ],
+      "properties": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest_profile",
+            "source_root"
+          ],
+          "properties": {
+            "digest_profile": {
+              "const": "OPENRGD_SOURCE_TREE_SHA256_V1"
+            },
+            "source_root": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        "instance_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace_ref",
+            "instance_ref"
+          ],
+          "properties": {
+            "namespace_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            },
+            "instance_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            }
+          }
+        },
+        "as_built_revision": {
+          "$ref": "#/$defs/AsBuiltRef"
+        },
+        "component_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+        },
+        "family_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+        },
+        "parameter_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "comparison_context": {
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      }
+    },
+    "MetricPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric_id",
+        "unit",
+        "tolerance",
+        "residual_error_bound",
+        "protocol_ref"
+      ],
+      "properties": {
+        "metric_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+        },
+        "unit": {
+          "enum": [
+            "1",
+            "m",
+            "rad",
+            "s",
+            "kg",
+            "px",
+            "rad/s",
+            "m/s^2",
+            "N",
+            "N*m",
+            "K",
+            "Hz",
+            "mm",
+            "deg",
+            "ms",
+            "ns",
+            "count"
+          ]
+        },
+        "tolerance": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "residual_error_bound": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "protocol_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      }
+    },
+    "Metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric_id",
+        "unit",
+        "estimate",
+        "numeric_guard",
+        "policy",
+        "numerical_result"
+      ],
+      "properties": {
+        "metric_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+        },
+        "unit": {
+          "enum": [
+            "1",
+            "m",
+            "rad",
+            "s",
+            "kg",
+            "px",
+            "rad/s",
+            "m/s^2",
+            "N",
+            "N*m",
+            "K",
+            "Hz",
+            "mm",
+            "deg",
+            "ms",
+            "ns",
+            "count"
+          ]
+        },
+        "estimate": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "numeric_guard": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MetricPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "numerical_result": {
+          "enum": [
+            "not_assessed",
+            "within_declared_tolerance",
+            "outside_declared_tolerance",
+            "indeterminate"
+          ]
+        }
+      }
+    }
+  }
+}

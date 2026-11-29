@@ -1,0 +1,817 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate",
+  "title": "CAL typed metrology and scoped twin comparison request — candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "basis",
+    "reference",
+    "target",
+    "difference_origin",
+    "policies"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.scoped-twin-comparison.v0.1-candidate"
+    },
+    "basis": {
+      "enum": [
+        "nominal_to_effective",
+        "effective_to_observed",
+        "nominal_to_observed"
+      ]
+    },
+    "reference": {
+      "$ref": "#/$defs/Side"
+    },
+    "target": {
+      "$ref": "#/$defs/Side"
+    },
+    "difference_origin": {
+      "enum": [
+        "unspecified",
+        "declared_design_instance_delta",
+        "reported_mutation",
+        "inventory_correction",
+        "observed_condition",
+        "derived_representation"
+      ]
+    },
+    "policies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MetricPolicy"
+      },
+      "minItems": 0,
+      "maxItems": 256
+    }
+  },
+  "$defs": {
+    "Decimal": {
+      "type": "string",
+      "maxLength": 26,
+      "pattern": "^-?(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,12})?(?![\\s\\S])"
+    },
+    "ArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "raw_sha256"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "AsBuiltRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "record_digest",
+        "digest_profile"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "digest_profile": {
+          "const": "EVOL_V02_PYTHON_SORTED_JSON_SHA256"
+        }
+      }
+    },
+    "Scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "instance_scope",
+        "as_built_revision",
+        "component_ref",
+        "family_id",
+        "parameter_ref",
+        "comparison_context"
+      ],
+      "properties": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest_profile",
+            "source_root"
+          ],
+          "properties": {
+            "digest_profile": {
+              "const": "OPENRGD_SOURCE_TREE_SHA256_V1"
+            },
+            "source_root": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        "instance_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace_ref",
+            "instance_ref"
+          ],
+          "properties": {
+            "namespace_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            },
+            "instance_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            }
+          }
+        },
+        "as_built_revision": {
+          "$ref": "#/$defs/AsBuiltRef"
+        },
+        "component_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+        },
+        "family_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+        },
+        "parameter_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "comparison_context": {
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      }
+    },
+    "Quantity": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "unit",
+            "frame_ref",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "scalar"
+            },
+            "unit": {
+              "enum": [
+                "1",
+                "m",
+                "rad",
+                "s",
+                "kg",
+                "px",
+                "rad/s",
+                "m/s^2",
+                "N",
+                "N*m",
+                "K",
+                "Hz",
+                "mm",
+                "deg",
+                "ms",
+                "ns",
+                "count"
+              ]
+            },
+            "frame_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/Decimal"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "unit",
+            "frame_ref",
+            "values"
+          ],
+          "properties": {
+            "kind": {
+              "const": "vector"
+            },
+            "unit": {
+              "enum": [
+                "1",
+                "m",
+                "rad",
+                "s",
+                "kg",
+                "px",
+                "rad/s",
+                "m/s^2",
+                "N",
+                "N*m",
+                "K",
+                "Hz",
+                "mm",
+                "deg",
+                "ms",
+                "ns",
+                "count"
+              ]
+            },
+            "frame_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "minItems": 1,
+              "maxItems": 16
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "semantic",
+            "rows",
+            "cols",
+            "frame_ref",
+            "units",
+            "values"
+          ],
+          "properties": {
+            "kind": {
+              "const": "matrix"
+            },
+            "semantic": {
+              "enum": [
+                "generic",
+                "camera_intrinsic",
+                "projection",
+                "reprojection"
+              ]
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "frame_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            },
+            "units": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "1",
+                  "m",
+                  "rad",
+                  "s",
+                  "kg",
+                  "px",
+                  "rad/s",
+                  "m/s^2",
+                  "N",
+                  "N*m",
+                  "K",
+                  "Hz",
+                  "mm",
+                  "deg",
+                  "ms",
+                  "ns",
+                  "count"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 256
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "minItems": 1,
+              "maxItems": 256
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "source_frame_ref",
+            "target_frame_ref",
+            "convention",
+            "xyzw"
+          ],
+          "properties": {
+            "kind": {
+              "const": "quaternion"
+            },
+            "source_frame_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            },
+            "target_frame_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            },
+            "convention": {
+              "const": "target_from_source"
+            },
+            "xyzw": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "source_frame_ref",
+            "target_frame_ref",
+            "convention",
+            "values"
+          ],
+          "properties": {
+            "kind": {
+              "const": "rotation_matrix"
+            },
+            "source_frame_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            },
+            "target_frame_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            },
+            "convention": {
+              "const": "target_from_source"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "minItems": 9,
+              "maxItems": 9
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "source_frame_ref",
+            "target_frame_ref",
+            "convention",
+            "translation_m",
+            "quaternion_xyzw"
+          ],
+          "properties": {
+            "kind": {
+              "const": "rigid_transform"
+            },
+            "source_frame_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            },
+            "target_frame_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            },
+            "convention": {
+              "const": "target_from_source"
+            },
+            "translation_m": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "quaternion_xyzw": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "domain_ref",
+            "symbol"
+          ],
+          "properties": {
+            "kind": {
+              "const": "enum"
+            },
+            "domain_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "symbol": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "graph_ref"
+          ],
+          "properties": {
+            "kind": {
+              "const": "topology_ref"
+            },
+            "graph_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            }
+          }
+        }
+      ]
+    },
+    "Uncertainty": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "unknown"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "basis_ref",
+            "axes",
+            "axis_units",
+            "values"
+          ],
+          "properties": {
+            "kind": {
+              "const": "standard_uncertainty"
+            },
+            "basis_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "axes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "axis_units": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "1",
+                  "m",
+                  "rad",
+                  "s",
+                  "kg",
+                  "px",
+                  "rad/s",
+                  "m/s^2",
+                  "N",
+                  "N*m",
+                  "K",
+                  "Hz",
+                  "mm",
+                  "deg",
+                  "ms",
+                  "ns",
+                  "count"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 16
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "minItems": 1,
+              "maxItems": 16
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "basis_ref",
+            "axes",
+            "axis_units",
+            "values"
+          ],
+          "properties": {
+            "kind": {
+              "const": "covariance"
+            },
+            "basis_ref": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "axes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "axis_units": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "1",
+                  "m",
+                  "rad",
+                  "s",
+                  "kg",
+                  "px",
+                  "rad/s",
+                  "m/s^2",
+                  "N",
+                  "N*m",
+                  "K",
+                  "Hz",
+                  "mm",
+                  "deg",
+                  "ms",
+                  "ns",
+                  "count"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 16
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "minItems": 1,
+              "maxItems": 256
+            }
+          }
+        }
+      ]
+    },
+    "Side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "artifact",
+        "scope",
+        "evidence_state",
+        "origin",
+        "quantity",
+        "uncertainty",
+        "observation_time_ref",
+        "evidence_refs"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "nominal",
+            "effective",
+            "observed"
+          ]
+        },
+        "artifact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scope"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_state": {
+          "enum": [
+            "not_observed",
+            "unresolved",
+            "incompatible",
+            "stale",
+            "declared_comparable"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "nominal_model",
+            "effective_model",
+            "physical_sensor",
+            "human_measurement",
+            "derived",
+            "simulation",
+            "unknown"
+          ]
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/Uncertainty"
+        },
+        "observation_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        }
+      }
+    },
+    "MetricPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric_id",
+        "unit",
+        "tolerance",
+        "residual_error_bound",
+        "protocol_ref"
+      ],
+      "properties": {
+        "metric_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:#@+~-]{0,255}(?![\\s\\S])"
+        },
+        "unit": {
+          "enum": [
+            "1",
+            "m",
+            "rad",
+            "s",
+            "kg",
+            "px",
+            "rad/s",
+            "m/s^2",
+            "N",
+            "N*m",
+            "K",
+            "Hz",
+            "mm",
+            "deg",
+            "ms",
+            "ns",
+            "count"
+          ]
+        },
+        "tolerance": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "residual_error_bound": {
+          "$ref": "#/$defs/Decimal"
+        },
+        "protocol_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "schema_version": "0.1.0-candidate",
+  "status": "review_only_non_normative",
+  "register_ref": "4c0276bf76c3487f5711972841ab09321f4474dc",
+  "families": [
+    {
+      "family_id": "joint.zero_offset",
+      "kind": "scalar",
+      "unit": "rad",
+      "count": 1,
+      "metric": "absolute",
+      "notes": "linear coordinate difference; no implicit wrap",
+      "register_refs": [
+        "joint.zero_offset"
+      ]
+    },
+    {
+      "family_id": "joint.backlash",
+      "kind": "scalar",
+      "unit": "rad",
+      "count": 1,
+      "metric": "absolute",
+      "notes": "nonnegative magnitude",
+      "register_refs": [
+        "joint.backlash"
+      ]
+    },
+    {
+      "family_id": "joint.linear_reference",
+      "kind": "scalar",
+      "unit": "m",
+      "count": 1,
+      "metric": "absolute",
+      "notes": "prismatic coordinate; no angular conversion",
+      "register_refs": [
+        "joint.linear_reference"
+      ]
+    },
+    {
+      "family_id": "body.mass_delta",
+      "kind": "scalar",
+      "unit": "kg",
+      "count": 1,
+      "metric": "absolute",
+      "notes": "signed mass difference; no payload inference",
+      "register_refs": [
+        "body.mass_delta"
+      ]
+    },
+    {
+      "family_id": "body.com_shift",
+      "kind": "vector",
+      "unit": "m",
+      "count": 3,
+      "metric": "l2",
+      "notes": "same qualified body frame",
+      "register_refs": [
+        "body.com_shift"
+      ]
+    },
+    {
+      "family_id": "dynamics.friction_factor",
+      "kind": "scalar",
+      "unit": "1",
+      "count": 1,
+      "metric": "absolute",
+      "notes": "positive factor; no dynamics application",
+      "register_refs": [
+        "dynamics.friction_factor"
+      ]
+    },
+    {
+      "family_id": "dynamics.damping_factor",
+      "kind": "scalar",
+      "unit": "1",
+      "count": 1,
+      "metric": "absolute",
+      "notes": "positive factor; no dynamics application",
+      "register_refs": [
+        "dynamics.damping_factor"
+      ]
+    },
+    {
+      "family_id": "sensor.mount_translation_delta",
+      "kind": "vector",
+      "unit": "m",
+      "count": 3,
+      "metric": "l2",
+      "notes": "same nominal parent frame and convention",
+      "register_refs": [
+        "sensor.mount_translation_delta"
+      ]
+    },
+    {
+      "family_id": "sensor.mount_rotation_delta",
+      "kind": "vector",
+      "unit": "rad",
+      "count": 3,
+      "metric": "representation_only",
+      "notes": "RPY order/convention not assumed; no component-wise orientation metric",
+      "register_refs": [
+        "sensor.mount_rotation_delta"
+      ]
+    },
+    {
+      "family_id": "camera.k",
+      "kind": "matrix",
+      "unit": null,
+      "count": 9,
+      "metric": "elements",
+      "notes": "3x3 row-major K; first two rows px, final row 1",
+      "register_refs": [
+        "camera.k"
+      ]
+    },
+    {
+      "family_id": "camera.distortion_coeffs",
+      "kind": "vector",
+      "unit": "1",
+      "count": 5,
+      "metric": "elements",
+      "notes": "legacy ordered PLUMB_BOB coefficients; exact mode/model context required",
+      "register_refs": [
+        "camera.distortion_coeffs"
+      ]
+    },
+    {
+      "family_id": "camera.distortion_model",
+      "kind": "enum",
+      "unit": null,
+      "count": 1,
+      "metric": "category",
+      "notes": "exact domain and symbol; no numerical distance",
+      "register_refs": [
+        "camera.distortion_model"
+      ]
+    },
+    {
+      "family_id": "sensor.relative_rotation",
+      "kind": "rotation",
+      "unit": null,
+      "count": 4,
+      "metric": "angle",
+      "notes": "quaternion or proper 3x3 rotation matrix; no cross-representation conversion",
+      "register_refs": [
+        "sensor.relative_rotation"
+      ]
+    },
+    {
+      "family_id": "sensor.relative_translation",
+      "kind": "vector",
+      "unit": "m",
+      "count": 3,
+      "metric": "l2",
+      "notes": "explicit shared comparison frame; transform relation in context",
+      "register_refs": [
+        "sensor.relative_translation"
+      ]
+    },
+    {
+      "family_id": "sensor.relative_transform",
+      "kind": "rigid_transform",
+      "unit": null,
+      "count": 7,
+      "metric": "transform",
+      "notes": "candidate composite of relative_rotation and relative_translation; separate metrics",
+      "register_refs": [
+        "sensor.relative_rotation",
+        "sensor.relative_translation"
+      ]
+    },
+    {
+      "family_id": "stereo.baseline",
+      "kind": "scalar",
+      "unit": "m",
+      "count": 1,
+      "metric": "absolute",
+      "notes": "nonnegative length; not physical-scale proof",
+      "register_refs": [
+        "stereo.baseline"
+      ]
+    },
+    {
+      "family_id": "stereo.rectification",
+      "kind": "rotation",
+      "unit": null,
+      "count": 4,
+      "metric": "angle",
+      "notes": "explicit rectified source/target frame; not optical identity",
+      "register_refs": [
+        "stereo.rectification"
+      ]
+    },
+    {
+      "family_id": "stereo.projection",
+      "kind": "matrix",
+      "unit": null,
+      "count": 12,
+      "metric": "representation_only",
+      "notes": "3x4 mixed-unit projection; no generic metric",
+      "register_refs": [
+        "stereo.projection"
+      ]
+    },
+    {
+      "family_id": "stereo.reprojection",
+      "kind": "matrix",
+      "unit": null,
+      "count": 16,
+      "metric": "representation_only",
+      "notes": "4x4 mixed-unit Q; no generic metric",
+      "register_refs": [
+        "stereo.reprojection"
+      ]
+    },
+    {
+      "family_id": "imu.gyro_bias",
+      "kind": "vector",
+      "unit": "rad/s",
+      "count": 3,
+      "metric": "l2",
+      "notes": "same sensor frame and conditions",
+      "register_refs": [
+        "imu.gyro_bias"
+      ]
+    },
+    {
+      "family_id": "imu.accel_bias",
+      "kind": "vector",
+      "unit": "m/s^2",
+      "count": 3,
+      "metric": "l2",
+      "notes": "same sensor frame and conditions",
+      "register_refs": [
+        "imu.accel_bias"
+      ]
+    },
+    {
+      "family_id": "imu.gyro_scale",
+      "kind": "matrix",
+      "unit": "1",
+      "count": 9,
+      "metric": "frobenius",
+      "notes": "3x3 homogeneous matrix; not a rotation",
+      "register_refs": [
+        "imu.gyro_scale"
+      ]
+    },
+    {
+      "family_id": "imu.accel_scale",
+      "kind": "matrix",
+      "unit": "1",
+      "count": 9,
+      "metric": "frobenius",
+      "notes": "3x3 homogeneous matrix; not a rotation",
+      "register_refs": [
+        "imu.accel_scale"
+      ]
+    },
+    {
+      "family_id": "topology.review",
+      "kind": "topology_ref",
+      "unit": null,
+      "count": 1,
+      "metric": "external_evol_review",
+      "notes": "candidate graph reference; no equality by hash or names",
+      "register_refs": []
+    }
+  ]
+}
