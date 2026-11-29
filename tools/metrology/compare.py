@@ -10,8 +10,8 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, ValidationError
 
 ROOT = Path(__file__).resolve().parents[2]
-REQUEST = ROOT / "contracts/scoped-twin-comparison.v0.1-candidate.schema.json"
-RESULT = ROOT / "contracts/scoped-twin-comparison-result.v0.1-candidate.schema.json"
+REQUEST = ROOT / "tools/metrology/schemas/scoped-twin-comparison.v0.1-candidate.schema.json"
+RESULT = ROOT / "tools/metrology/schemas/scoped-twin-comparison-result.v0.1-candidate.schema.json"
 FAMILIES = ROOT / "docs/compatibility/cal-metrology-family-map.v0.1-candidate.json"
 REGISTER = ROOT / "docs/compatibility/cal-parameter-register.v0.1-candidate.json"
 LIMIT = 128 * 1024
@@ -324,6 +324,10 @@ def _compare(raw):
             reasons.append(role+"_origin_incompatible")
         if role == "observed" and (side["observation_time_ref"] is None or not side["evidence_refs"]):
             reasons.append("observed_missing_evidence_or_time")
+    if (a["artifact"] is not None and b["artifact"] is not None
+            and a["artifact"]["ref"] == b["artifact"]["ref"]
+            and a["artifact"]["raw_sha256"] != b["artifact"]["raw_sha256"]):
+        reasons.append("artifact_reference_conflict")
     if a["scope"] != b["scope"]:
         reasons.append("scope_mismatch")
     if not reasons:

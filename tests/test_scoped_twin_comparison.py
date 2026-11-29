@@ -151,6 +151,11 @@ class Tests(unittest.TestCase):
         r=request();r["target"]["scope"]["as_built_revision"]["record_id"]="asbuilt_2"
         self.assert_gap(r,"scope_mismatch")
 
+    def test_same_artifact_ref_different_bytes(self):
+        r=request()
+        r["target"]["artifact"]["ref"]=r["reference"]["artifact"]["ref"]
+        self.assert_gap(r,"artifact_reference_conflict")
+
     def test_wrong_parameter(self):
         r=request()
         for s in (r["reference"],r["target"]):s["scope"]["parameter_ref"]="/kinematic_offsets_map/other/zero_point_offset_rad_float"

@@ -2,7 +2,6 @@ name: CAL-SCHEMA-01C typed metrology and scoped twin comparison
 on:
   pull_request:
     paths:
-      - 'contracts/scoped-twin-comparison*'
       - 'docs/compatibility/cal-metrology-family-map*'
       - 'tools/metrology/**'
       - 'scripts/check_cal_metrology_owner_pins.py'
@@ -12,7 +11,6 @@ on:
   push:
     branches: [main]
     paths:
-      - 'contracts/scoped-twin-comparison*'
       - 'docs/compatibility/cal-metrology-family-map*'
       - 'tools/metrology/**'
       - 'scripts/check_cal_metrology_owner_pins.py'

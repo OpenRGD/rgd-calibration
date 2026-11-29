@@ -32,7 +32,7 @@ def main():
     for r in rows:
         require(set(r["register_refs"])<=ids,"missing register ref")
         if not r["register_refs"]:require(r["family_id"]=="topology.review","unreviewed family")
-    schema=read(ROOT/"contracts/scoped-twin-comparison.v0.1-candidate.schema.json")
+    schema=read(ROOT/"tools/metrology/schemas/scoped-twin-comparison.v0.1-candidate.schema.json")
     scope=schema["$defs"]["Scope"]["properties"]
     ev=read(a.evol/"contracts/evolution/v0.2.0/schemas/evolution.schema.json")
     evprops=ev["$defs"]["AsBuiltRevision"]["properties"]
