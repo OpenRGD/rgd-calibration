@@ -7,12 +7,13 @@ import math
 from decimal import Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUEST = ROOT / "contracts/scoped-twin-comparison.v0.1-candidate.schema.json"
 RESULT = ROOT / "contracts/scoped-twin-comparison-result.v0.1-candidate.schema.json"
 FAMILIES = ROOT / "docs/compatibility/cal-metrology-family-map.v0.1-candidate.json"
+REGISTER = ROOT / "docs/compatibility/cal-parameter-register.v0.1-candidate.json"
 LIMIT = 128 * 1024
 ZERO = Decimal(0)
 ONE = Decimal(1)
@@ -24,7 +25,7 @@ ROLES = {"nominal_to_effective": ("nominal", "effective"),
          "effective_to_observed": ("effective", "observed"),
          "nominal_to_observed": ("nominal", "observed")}
 EVIDENCE_ORIGINS = {"nominal": {"nominal_model"}, "effective": {"effective_model"},
-                    "observed": {"physical_sensor", "human_measurement", "derived"}}
+                    "observed": {"physical_sensor", "human_measurement"}}
 AUTHORITY = ("source_verified", "artifact_resolved", "identity_verified",
              "applicability_verified", "metrology_certified", "twin_equivalence_verified",
              "history_committed", "actuation_enabled")
@@ -270,6 +271,23 @@ def load_families():
     return result
 
 
+def canonical_path_matches(scope):
+    row = next((x for x in read(REGISTER)["entries"] if x["id"] == scope["family_id"]), None)
+    # New family paths are still owner claims; only known legacy paths are
+    # checked here. No guessed alias or canonical reference resolution.
+    if row is None or not row["canonical_paths"]:
+        return True
+    for ref in row["canonical_paths"]:
+        expected = ref["pointer"].split("/")
+        actual = scope["parameter_ref"].split("/")
+        if len(expected) == len(actual) and all(
+                (x == y or (x == "*" and y == scope["component_ref"])) for x,y in zip(expected,actual)):
+            if "global_body" in expected and scope["component_ref"] != "global_body":
+                continue
+            return True
+    return False
+
+
 def compare(raw):
     with localcontext() as ctx:
         ctx.prec = 100
@@ -313,6 +331,8 @@ def _compare(raw):
         qa, qb = a["quantity"], b["quantity"]
         if f is None:
             reasons.append("unsupported_family")
+        elif not canonical_path_matches(a["scope"]):
+            reasons.append("legacy_parameter_path_mismatch")
         elif not family_matches(f,qa) or not family_matches(f,qb):
             reasons.append("family_shape_or_unit_mismatch")
         elif not compatible(qa,qb):
@@ -320,8 +340,10 @@ def _compare(raw):
         else:
             out["evidence_state"] = "declared_comparable"
             if f["metric"] == "external_evol_review":
+                require(not policies, "numeric policy for topology reference")
                 reasons.append("external_evol_mapping_required")
             elif f["metric"] == "representation_only":
+                require(not policies, "numeric policy for representation-only family")
                 reasons.append("representation_only_metric_not_defined")
             elif f["metric"] == "category":
                 require(not policies, "numeric policy for categorical family")
@@ -350,7 +372,7 @@ def main():
         with a.request.open("rb") as f:
             raw = f.read(LIMIT+1)
         print(json.dumps(compare(raw), indent=2, allow_nan=False))
-    except (ValueError, OSError, RecursionError) as exc:
+    except (ValueError, OSError, RecursionError, ValidationError) as exc:
         p.exit(2, "comparison rejected: " + str(exc)[:300] + "\n")
 
 

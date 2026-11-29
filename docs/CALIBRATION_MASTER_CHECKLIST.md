@@ -183,8 +183,9 @@ A merged candidate **does not** turn RI's independent [Draft PR #4](https://gith
 ## CAL-SCHEMA-01 — Core schema reconciliation (candidate)
 
 - [x] 01A: [Parameter register and exact source coverage](CAL_SCHEMA_01A_PARAMETER_RECONCILIATION.md), #18 merged after 17/17 CI; no normative change.
-- [ ] 01B: Review [instance architecture, change routing and twin alignment](CAL_SCHEMA_01B_INSTANCE_ARCHITECTURE.md) candidate with Core/Forge, EVOL, Identity and DDTIP; preserve V1 and historical data. Normative package profile and owner approvals remain open.
-- [ ] 01C/01D: Agree typed metrology, lifecycle, evidence and applicability with CAL-0.3A, Core, EVOL, RI and time/identity owners.
+- [x] 01B: [Instance architecture and change routing](CAL_SCHEMA_01B_INSTANCE_ARCHITECTURE.md), #19 merged after 17/17 CI; normative packaging/owner approvals remain open.
+- [ ] 01C: Review [typed metrology/scoped comparison candidate](CAL_SCHEMA_01C_TYPED_METROLOGY.md) and exact CI; no operational adoption.
+- [ ] 01D: Agree lifecycle, evidence, applicability and owner interoperability with CAL-0.3A, Core, EVOL, RI and time/identity owners.
 - [ ] 01E–01H: Extend reviewed families, validate backward compatibility and submit normative Core review.
 
 ## P1 — CAL-0.3A: Guided Session & typed metrology contracts
