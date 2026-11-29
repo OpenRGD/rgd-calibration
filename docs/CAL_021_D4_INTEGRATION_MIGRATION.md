@@ -2,6 +2,8 @@
 
 **28 November 2026 — engineering candidate, publication HOLD.** D.3 merged in [CAL #13](https://github.com/OpenRGD/rgd-calibration/pull/13), merge f912a961f55bb051022eadc25e1ebd8b95e8f4ef. Use the exact reviewed package head **292d42aab5e04392b736693233811734bffb603e** (reachable from main after the merge), not a moving branch or a future D.4 documentation commit. Its tree was accepted in D.3. [Build evidence](https://github.com/OpenRGD/rgd-calibration/actions/runs/46112033149), CI-only binary SHA-256 fd5b5fd75037fb4bd63221dc4bddaf2c2df8c4220eaa31325f8040530f60eec5. This is not a signature, and installed binaries must be independently verified by the Registry.
 
+**29 November update:** D.4A merged in [PR #14](https://github.com/OpenRGD/rgd-calibration/pull/14) at b4fab56ea049b29f1308d678f7964ba7c2c0242f. The historical plan/pins below are retained; current dispositions, Console exact-head acceptance and Registry/Manager coordination are recorded in [D.4D.1](CAL_021_D4D1_CONSOLE_RECONCILIATION.md). D.4B, D.4D.2 and E/F remain open.
+
 ## Work split and exact boundaries
 
 | Step | Owner | Result required |
