@@ -180,6 +180,13 @@ A merged candidate **does not** turn RI's independent [Draft PR #4](https://gith
 
 ---
 
+## CAL-SCHEMA-01 — Core schema reconciliation (candidate)
+
+- [ ] 01A: Review [parameter register and exact source coverage](CAL_SCHEMA_01A_PARAMETER_RECONCILIATION.md) CI; no normative change.
+- [ ] 01B: Decide design-root and instance-overlay packaging with Core; preserve V1 and historical data.
+- [ ] 01C/01D: Agree typed metrology, lifecycle, evidence and applicability with CAL-0.3A, Core, EVOL, RI and time/identity owners.
+- [ ] 01E–01H: Extend reviewed families, validate backward compatibility and submit normative Core review.
+
 ## P1 — CAL-0.3A: Guided Session & typed metrology contracts
 
 **Architecture first, not BHL-specific drivers.**

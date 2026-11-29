@@ -1,0 +1,4145 @@
+{
+  "schema_version": "0.1.0-candidate",
+  "status": "review_only_non_normative",
+  "scope": "all legacy calibration leaf families and current CAL profile/position fields; roadmap families explicitly non-exhaustive",
+  "pins": {
+    "core": "afe1a831b950a4e6560f0285a0103fc4eaa343b7",
+    "cal_package": "292d42aab5e04392b736693233811734bffb603e",
+    "core_cal_review": "06fd57f37b7dd810734873608e694e105258e0e0",
+    "evol_c3": "546eed9aa2b64fe1431e47c8b00d4eb452d71291",
+    "evol_c5": "45890504562f27e8f37b7df59ea1cdda552123cb"
+  },
+  "authority": {
+    "canonical_schema_changed": false,
+    "physical_calibration_certified": false,
+    "actuation_enabled": false,
+    "publication_authorized": false
+  },
+  "entries": [
+    {
+      "id": "binding.applicability",
+      "family": "identity",
+      "meaning": "Scope-bound applicability decision and evidence",
+      "value_type": "record",
+      "unit": "none",
+      "frame": "instance/component/revision",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + EVOL + Identity",
+      "validation_method": "Independent applicability review; no automatic preservation/invalidation on mutation.",
+      "dependencies": [
+        "as_built_revision",
+        "hardware_uid",
+        "firmware",
+        "source_root",
+        "evidence"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "binding.as_built_revision",
+      "family": "identity",
+      "meaning": "Exact immutable as-built revision ref and digest",
+      "value_type": "digest_ref",
+      "unit": "sha256",
+      "frame": "physical instance",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "shared_owner_review",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "Core/EVOL + CAL",
+      "validation_method": "Resolve exact accepted revision, instance and component scope; unknown remains review required.",
+      "dependencies": [
+        "as_built_revision",
+        "physical_instance_binding"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "binding.predecessor_digest",
+      "family": "identity",
+      "meaning": "Predecessor exact immutable revision digest",
+      "value_type": "digest_ref",
+      "unit": "sha256",
+      "frame": "profile",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Verify parent bytes and lineage; new immutable successor only.",
+      "dependencies": [
+        "profile_seal",
+        "revision_history"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "binding.source_root",
+      "family": "identity",
+      "meaning": "Exact canonical source root and digest profile",
+      "value_type": "digest_ref",
+      "unit": "sha256",
+      "frame": "model",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "shared_owner_review",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md",
+          "docs/CAL_021_B_CANONICAL_IDENTITY.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Reuse Core V1 verifier; root match separate from completeness and physical identity.",
+      "dependencies": [
+        "core_source_assessment",
+        "model_revision"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "body.com_shift",
+      "family": "dynamics",
+      "meaning": "Center-of-mass displacement",
+      "value_type": "vector3",
+      "unit": "m",
+      "frame": "body frame must be explicitly qualified",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/dynamics_correction_map/global_body/center_of_mass_shift_xyz_m_vec3_float"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "reference_check_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/passive.rs",
+          "docs/PASSIVE_CALIBRATION.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "CAL recognizes global_body key only. Independent mass-distribution estimate and validation.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance",
+        "payload",
+        "body_frame",
+        "gravity"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "body.mass_delta",
+      "family": "dynamics",
+      "meaning": "Instance mass difference from nominal",
+      "value_type": "scalar",
+      "unit": "kg",
+      "frame": "whole body",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/dynamics_correction_map/global_body/total_mass_delta_kg_float"
+        }
+      ],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/meta_group/total_mass_ideal_kg_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "reference_check_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/passive.rs",
+          "docs/PASSIVE_CALIBRATION.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "CAL recognizes global_body key, not calibrated mass. Independent weighing, payload and uncertainty.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance",
+        "payload",
+        "body_configuration"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "camera.distortion_coeffs",
+      "family": "optics",
+      "meaning": "Legacy PLUMB_BOB coefficients k1,k2,p1,p2,k3",
+      "value_type": "vector5",
+      "unit": "1",
+      "frame": "normalized camera coordinates",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/sensor_intrinsics_map/*/distortion_coeffs_vec5_float"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "passive_inventory_only",
+        "inventory_unit": "camera_model",
+        "preview_operation": null,
+        "evidence_files": [
+          "src/passive.rs",
+          "docs/PASSIVE_CALIBRATION.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Finite length 5 inventory; model/order compatibility and independent residuals.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance",
+        "camera_mode",
+        "distortion_model"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "camera.distortion_extended",
+      "family": "optics",
+      "meaning": "Versioned lens model with model-specific coefficients/order",
+      "value_type": "record",
+      "unit": "model-specific",
+      "frame": "normalized image coordinate",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Exact model and coefficient count; legacy PLUMB_BOB only by explicit compatible mapping.",
+      "dependencies": [
+        "camera_mode",
+        "typed_quantity"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "camera.distortion_model",
+      "family": "optics",
+      "meaning": "Optical distortion model identifier",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "normalized camera coordinates",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/sensor_intrinsics_map/*/distortion_model_enum"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "passive_inventory_only",
+        "inventory_unit": "enum",
+        "preview_operation": null,
+        "evidence_files": [
+          "src/passive.rs",
+          "docs/PASSIVE_CALIBRATION.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "CAL inventory checks string shape, not model acceptance; require versioned model and coefficient semantics.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance",
+        "camera_mode"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "camera.image_mode",
+      "family": "optics",
+      "meaning": "Resolution, crop/binning/orientation and acquisition configuration tied to intrinsics",
+      "value_type": "record",
+      "unit": "px and mode-specific",
+      "frame": "image pixel frame",
+      "canonical_paths": [],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/sensors_mounting_map/*/resolution_wh_vec2_int"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "experimental_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "tools/occhi_stereo/occhi_stereo.py",
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + RI/PERIPH",
+      "validation_method": "Exact mode match; no implicit reuse across crop/rotation/resolution.",
+      "dependencies": [
+        "hardware_uid",
+        "optical_configuration"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "camera.k",
+      "family": "optics",
+      "meaning": "Row-major camera intrinsic matrix K",
+      "value_type": "matrix3x3",
+      "unit": "mixed: focal/center px, homogeneous 1",
+      "frame": "image pixel coordinates; exact mode required",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/sensor_intrinsics_map/*/camera_matrix_k_vec9_float"
+        }
+      ],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/sensors_mounting_map/*/resolution_wh_vec2_int"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "passive_inventory_only",
+        "inventory_unit": "camera_model",
+        "preview_operation": null,
+        "evidence_files": [
+          "src/passive.rs",
+          "docs/PASSIVE_CALIBRATION.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Finite length 9 inventory; positive focal, homogeneous row, exact image mode and independent reprojection review.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance",
+        "camera_mode",
+        "optical_frame"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "contact.response",
+      "family": "force_contact",
+      "meaning": "Pressure/tactile/contact response calibration",
+      "value_type": "record",
+      "unit": "sensor-specific SI",
+      "frame": "contact sensor frame",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + Foundation",
+      "validation_method": "Known loads/contact geometry and uncertainty.",
+      "dependencies": [
+        "sensor_identity",
+        "reference_load"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "dynamics.damping_factor",
+      "family": "dynamics",
+      "meaning": "Multiplicative damping correction",
+      "value_type": "scalar",
+      "unit": "1",
+      "frame": "joint dynamics; baseline parameter must be resolved",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/dynamics_correction_map/*/damping_scale_factor_float"
+        }
+      ],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/joint_dynamics_map/*/compliance_model/joint_damping_nm_s_per_rad_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "scalar_preview_only",
+        "inventory_unit": null,
+        "preview_operation": "multiplicative_factor",
+        "evidence_files": [
+          "src/passive.rs",
+          "docs/PASSIVE_CALIBRATION.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Positive finite factor and matched scalar measurement; preview only.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance",
+        "joint_dynamics",
+        "load"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "dynamics.friction_factor",
+      "family": "dynamics",
+      "meaning": "Multiplicative friction correction",
+      "value_type": "scalar",
+      "unit": "1",
+      "frame": "joint dynamics; baseline parameter must be resolved",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/dynamics_correction_map/*/friction_scale_factor_float"
+        }
+      ],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/joint_dynamics_map/*/friction_model/viscous_friction_nm_s_per_rad_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "scalar_preview_only",
+        "inventory_unit": null,
+        "preview_operation": "multiplicative_factor",
+        "evidence_files": [
+          "src/passive.rs",
+          "docs/PASSIVE_CALIBRATION.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Positive finite factor and matched scalar measurement; preview only, never apply.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance",
+        "joint_dynamics",
+        "load",
+        "temperature"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "evidence.historical_manifest",
+      "family": "evidence",
+      "meaning": "Original artifact digest, schema, source time semantics and reconciliation refs",
+      "value_type": "record",
+      "unit": "none",
+      "frame": "historical artifact",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + RI/History",
+      "validation_method": "Byte integrity, explicit missing claims, independent resolution; no retroactive attestation.",
+      "dependencies": [
+        "artifact_resolver",
+        "retention",
+        "clock_domain"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "force.tare",
+      "family": "force_contact",
+      "meaning": "Measured force/torque zero/tare and sign",
+      "value_type": "record",
+      "unit": "N, N*m",
+      "frame": "sensor force/torque frame",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + Foundation",
+      "validation_method": "Known unloaded/reference loads and temperature, independent validation.",
+      "dependencies": [
+        "sensor_identity",
+        "load",
+        "frame_graph"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "imu.accel_bias",
+      "family": "inertial",
+      "meaning": "Measured accelerometer bias",
+      "value_type": "vector3",
+      "unit": "m/s^2",
+      "frame": "IMU sensor frame",
+      "canonical_paths": [],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/sensor_health_monitor.jsonc",
+          "pointer": "/sensor_health_policies_map/*/consistency_checks/max_accel_bias_m_s2_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + RI",
+      "validation_method": "Independent gravity/reference orientations and uncertainty.",
+      "dependencies": [
+        "sensor_identity",
+        "gravity",
+        "environment"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "imu.accel_scale",
+      "family": "inertial",
+      "meaning": "Accelerometer scale and cross-axis correction",
+      "value_type": "matrix3x3",
+      "unit": "1",
+      "frame": "IMU sensor frame",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Known independent acceleration/gravity orientations.",
+      "dependencies": [
+        "imu.accel_bias",
+        "sensor_identity"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "imu.gravity_alignment",
+      "family": "inertial",
+      "meaning": "Gravity alignment and orientation convention",
+      "value_type": "rotation",
+      "unit": "1",
+      "frame": "sensor-to-body/gravity frames",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + Core",
+      "validation_method": "Independent orientation evidence; no inferred yaw from gravity.",
+      "dependencies": [
+        "frame_graph",
+        "gravity"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "imu.gyro_bias",
+      "family": "inertial",
+      "meaning": "Measured gyroscope bias",
+      "value_type": "vector3",
+      "unit": "rad/s",
+      "frame": "IMU sensor frame",
+      "canonical_paths": [],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/sensor_health_monitor.jsonc",
+          "pointer": "/sensor_health_policies_map/*/consistency_checks/max_gyro_bias_rad_s_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + RI",
+      "validation_method": "Independent stationary reference, uncertainty and temperature.",
+      "dependencies": [
+        "sensor_identity",
+        "clock_domain",
+        "environment"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "imu.gyro_scale",
+      "family": "inertial",
+      "meaning": "Gyro scale and cross-axis correction",
+      "value_type": "matrix3x3",
+      "unit": "1",
+      "frame": "IMU sensor frame",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Known angular reference and cross-axis validation.",
+      "dependencies": [
+        "imu.gyro_bias",
+        "sensor_identity"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "joint.backlash",
+      "family": "joint",
+      "meaning": "Mechanical backlash/hysteresis magnitude",
+      "value_type": "scalar",
+      "unit": "rad",
+      "frame": "joint coordinate",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/kinematic_offsets_map/*/backlash_hysteresis_rad_float"
+        }
+      ],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/joint_dynamics_map/*/friction_model/backlash_hysteresis_rad_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "passive_inventory_and_scalar_preview",
+        "inventory_unit": "rad",
+        "preview_operation": "absolute_override",
+        "evidence_files": [
+          "src/passive.rs",
+          "docs/PASSIVE_CALIBRATION.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Nonnegative finite measured magnitude, repeat bidirectional observation; absolute override preview only.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance",
+        "transmission",
+        "load"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "joint.compliance",
+      "family": "dynamics",
+      "meaning": "Measured stiffness/compliance and load dependence",
+      "value_type": "record",
+      "unit": "quantity-specific",
+      "frame": "joint coordinate",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + Foundation",
+      "validation_method": "Independent load/deflection evidence and uncertainty.",
+      "dependencies": [
+        "load",
+        "joint_mapping",
+        "environment"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "joint.encoder_direction",
+      "family": "joint",
+      "meaning": "Encoder polarity relative to joint coordinate",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "encoder-to-joint",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + Body Adapter",
+      "validation_method": "Independent manually positioned observations; no motion generated.",
+      "dependencies": [
+        "joint_axis",
+        "encoder_native"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "joint.encoder_native",
+      "family": "joint",
+      "meaning": "Encoder type, resolution, native count/unit and turn observability",
+      "value_type": "record",
+      "unit": "native unit/count",
+      "frame": "encoder frame",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + HAL/Body Adapter",
+      "validation_method": "Check encoder identity, conversion and post-boot observability.",
+      "dependencies": [
+        "hardware_uid",
+        "firmware",
+        "joint_mapping"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "joint.linear_reference",
+      "family": "joint",
+      "meaning": "Prismatic joint reference and linear offset (not radians)",
+      "value_type": "scalar",
+      "unit": "m",
+      "frame": "joint axis",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Joint-kind-specific quantity and observation; no conversion from angular zero.",
+      "dependencies": [
+        "joint_type",
+        "typed_quantity"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "joint.measured_limits",
+      "family": "joint",
+      "meaning": "Observed physical range; not safety envelope",
+      "value_type": "interval",
+      "unit": "rad or m by joint type",
+      "frame": "joint coordinate",
+      "canonical_paths": [],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/joint_topology_map/*/limits_ideal/position_lower_rad_float"
+        },
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/joint_topology_map/*/limits_ideal/position_upper_rad_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + Safety",
+      "validation_method": "Independent non-actuating observations, no automatic end-stop contact or limit override.",
+      "dependencies": [
+        "joint_type",
+        "reference_zero"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "joint.transmission_ratio",
+      "family": "joint",
+      "meaning": "Measured transmission ratio and sign",
+      "value_type": "scalar",
+      "unit": "1",
+      "frame": "actuator-to-joint",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + Foundation",
+      "validation_method": "Independent input/output pose, coupled topology explicit.",
+      "dependencies": [
+        "joint_mapping",
+        "encoder_native"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "joint.zero_offset",
+      "family": "joint",
+      "meaning": "Offset relative to nominal joint coordinate",
+      "value_type": "scalar",
+      "unit": "rad",
+      "frame": "joint axis; sign and zero convention require review",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/kinematic_offsets_map/*/zero_point_offset_rad_float"
+        }
+      ],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/joint_topology_map/*/geometry_ideal/axis_xyz_vec3_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "passive_inventory_and_scalar_preview",
+        "inventory_unit": "rad",
+        "preview_operation": "additive_delta",
+        "evidence_files": [
+          "src/passive.rs",
+          "docs/PASSIVE_CALIBRATION.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Finite scalar, exact joint, matching scalar measurement/evidence; preview additive only.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance",
+        "joint_axis",
+        "zero_reference"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "legacy.meta.confidence",
+      "family": "metadata",
+      "meaning": "Legacy aggregate confidence score",
+      "value_type": "scalar",
+      "unit": "1",
+      "frame": "document",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/calibration_confidence_score_float"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Range 0..1 is not uncertainty or certification; preserve only as declared.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "legacy.meta.date",
+      "family": "metadata",
+      "meaning": "Legacy aggregate calibration date",
+      "value_type": "datetime",
+      "unit": "ISO8601",
+      "frame": "document",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/last_calibrated_iso8601_str"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/created_at"
+        }
+      ],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "No per-component validity or acquisition time inferred.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "legacy.meta.domain",
+      "family": "metadata",
+      "meaning": "Foundation document domain",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "document",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/domain_id_str"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core",
+      "validation_method": "Check declared role and file scope.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "retain_existing"
+    },
+    {
+      "id": "legacy.meta.health",
+      "family": "metadata",
+      "meaning": "Legacy declared calibration health",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "document",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/calibration_health_status_enum"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/state"
+        }
+      ],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core + CAL + Safety",
+      "validation_method": "Separate lifecycle, applicability, independent validation and operational health.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "legacy.meta.human_guide",
+      "family": "metadata",
+      "meaning": "Human interpretation guidance",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "document",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/interpretation_guides/for_humans_str"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core",
+      "validation_method": "Not executable authority; clarify operator-specific composition.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "legacy.meta.llm_guide",
+      "family": "metadata",
+      "meaning": "LLM interpretation guidance",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "document",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/interpretation_guides/for_llms_str"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core",
+      "validation_method": "No implicit operation or motion permission from text.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "legacy.meta.method",
+      "family": "metadata",
+      "meaning": "Declared procedure category",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "procedure",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/calibration_method_enum"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/ValidationRecord/properties/method"
+        }
+      ],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Require exact procedure/version and evidence for actual validation.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "legacy.meta.profile",
+      "family": "metadata",
+      "meaning": "Identifier of legacy calibration document",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "instance",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/calibration_profile_id_str"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/profile_id"
+        }
+      ],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Resolve exact profile revision and digest; do not infer equivalence from a name.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "legacy.meta.role",
+      "family": "metadata",
+      "meaning": "Instance delta document role",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "document",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/file_role_enum"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core",
+      "validation_method": "Distinguish nominal template and actual instance overlay.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "legacy.meta.serial",
+      "family": "metadata",
+      "meaning": "Claimed serial of physical unit",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "physical instance",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/robot_serial_number_str"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/physical_instance_id"
+        }
+      ],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Identity/Core + CAL",
+      "validation_method": "Legacy string is not authenticated enrollment; resolve through Identity.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "legacy.meta.target_hash",
+      "family": "metadata",
+      "meaning": "Legacy unqualified description digest",
+      "value_type": "digest",
+      "unit": "sha256",
+      "frame": "model",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/target_description_hash_str"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/model_sha256"
+        }
+      ],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core",
+      "validation_method": "CORE-CAL-01C: default LEGACY_UNQUALIFIED; empty digest placeholder; no inference of source-root identity.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "legacy.meta.target_ref",
+      "family": "metadata",
+      "meaning": "Relative description reference",
+      "value_type": "reference",
+      "unit": "none",
+      "frame": "model",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/target_description_ref_str"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/model_ref"
+        }
+      ],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core",
+      "validation_method": "Resolve exact path in reviewed source; never fuzzy aliases.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "legacy.meta.technician",
+      "family": "metadata",
+      "meaning": "Declared operator or routine identity",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "procedure",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/meta_group/technician_id_str"
+        }
+      ],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/ValidationRecord/properties/approver"
+        }
+      ],
+      "support": {
+        "status": "legacy_declaration_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core + Identity + CAL",
+      "validation_method": "Attribution not authentication; do not equate technician and approver.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "metrology.covariance",
+      "family": "metrology",
+      "meaning": "Uncertainty covariance with ordered quantities and units",
+      "value_type": "matrix",
+      "unit": "quantity products",
+      "frame": "quantity coordinate basis",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Symmetry/positive semidefinite checks and method; unknown distinct from zero.",
+      "dependencies": [
+        "measurement_method",
+        "typed_quantity"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "metrology.estimate",
+      "family": "metrology",
+      "meaning": "Estimator version, inputs, residuals and uncertainty",
+      "value_type": "record",
+      "unit": "quantity-specific",
+      "frame": "measurement scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Replay inputs/version; independent validation separate.",
+      "dependencies": [
+        "evidence",
+        "typed_quantity"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "metrology.typed_quantity",
+      "family": "metrology",
+      "meaning": "Typed scalar/vector/matrix/quaternion/rigid transform with shape, dimensions and frame",
+      "value_type": "record",
+      "unit": "quantity-specific",
+      "frame": "explicit source/target frame",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Finite values, bounded shape, dimension and frame compatibility; no guessed conversion.",
+      "dependencies": [
+        "typed_units",
+        "frame_convention"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "policy.calibration_validity",
+      "family": "policy",
+      "meaning": "Runtime calibration age/hash and failure policy, not a measured value",
+      "value_type": "record",
+      "unit": "days and policy",
+      "frame": "runtime scope",
+      "canonical_paths": [],
+      "related_core_paths": [
+        {
+          "file": "spec/02_operation/runtime_validation.jsonc",
+          "pointer": "/severity_policies_map/MAJOR/allow_motion_bool"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "shared_owner_review",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CORE_AUDIT.md"
+        ]
+      },
+      "contract_owner": "Core + Somatic/Safety",
+      "validation_method": "Resolve CORE-CAL-01C MAJOR conflict; conservative static review never ALLOW; no CAL policy override.",
+      "dependencies": [
+        "runtime_policy",
+        "applicability"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "policy.sensor_health",
+      "family": "policy",
+      "meaning": "Sensor health threshold references, not physical calibration values",
+      "value_type": "record",
+      "unit": "quantity-specific",
+      "frame": "sensor scope",
+      "canonical_paths": [],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/sensor_health_monitor.jsonc",
+          "pointer": "/sensor_health_policies_map/*/drift_checks/max_pose_drift_m_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "shared_owner_review",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "Core + Safety/Perception",
+      "validation_method": "Separate live health/failover from calibration validation; no automatic authorization.",
+      "dependencies": [
+        "health_policy",
+        "applicability"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "policy.simulation_fidelity",
+      "family": "policy",
+      "meaning": "Simulation noise/bias model distinct from measured calibration",
+      "value_type": "record",
+      "unit": "quantity-specific",
+      "frame": "simulation sensor scope",
+      "canonical_paths": [],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/sensor_fidelity.jsonc",
+          "pointer": "/sensor_error_profiles_map/*/parameters_depth/range_noise_m_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "shared_owner_review",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "Core + Simulation",
+      "validation_method": "Do not promote randomization or synthetic data to physical evidence.",
+      "dependencies": [
+        "simulation_model",
+        "evidence_origin"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "position.boot_id",
+      "family": "live_position",
+      "meaning": "boot-scoped observation identity",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "current boot and joint coordinate",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/position-observation.v0.1.schema.json",
+          "pointer": "/properties/boot_id"
+        }
+      ],
+      "support": {
+        "status": "ephemeral_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "contracts/position-observation.v0.1.schema.json"
+        ]
+      },
+      "contract_owner": "CAL + RI/Chronograf + Somatic",
+      "validation_method": "Freshness claim requires matching boot, nonfuture time, finite position, absolute reference kind and evidence; no permission.",
+      "dependencies": [
+        "boot_identity",
+        "joint_reference",
+        "observation_authority"
+      ],
+      "historical_compatibility": "Never reconstruct live pose from historical reference or persist as current.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "position.evidence_ids",
+      "family": "live_position",
+      "meaning": "observation evidence links",
+      "value_type": "array",
+      "unit": "none",
+      "frame": "current boot and joint coordinate",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/position-observation.v0.1.schema.json",
+          "pointer": "/properties/evidence_ids"
+        }
+      ],
+      "support": {
+        "status": "ephemeral_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "contracts/position-observation.v0.1.schema.json"
+        ]
+      },
+      "contract_owner": "CAL + RI/Chronograf + Somatic",
+      "validation_method": "Freshness claim requires matching boot, nonfuture time, finite position, absolute reference kind and evidence; no permission.",
+      "dependencies": [
+        "boot_identity",
+        "joint_reference",
+        "observation_authority"
+      ],
+      "historical_compatibility": "Never reconstruct live pose from historical reference or persist as current.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "position.joint_ref",
+      "family": "live_position",
+      "meaning": "observed joint reference",
+      "value_type": "reference",
+      "unit": "none",
+      "frame": "current boot and joint coordinate",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/position-observation.v0.1.schema.json",
+          "pointer": "/properties/joint_ref"
+        }
+      ],
+      "support": {
+        "status": "ephemeral_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "contracts/position-observation.v0.1.schema.json"
+        ]
+      },
+      "contract_owner": "CAL + RI/Chronograf + Somatic",
+      "validation_method": "Freshness claim requires matching boot, nonfuture time, finite position, absolute reference kind and evidence; no permission.",
+      "dependencies": [
+        "boot_identity",
+        "joint_reference",
+        "observation_authority"
+      ],
+      "historical_compatibility": "Never reconstruct live pose from historical reference or persist as current.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "position.observed_at_monotonic_ns",
+      "family": "live_position",
+      "meaning": "boot-scoped receipt timestamp or unknown",
+      "value_type": "integer_or_null",
+      "unit": "ns",
+      "frame": "current boot and joint coordinate",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/position-observation.v0.1.schema.json",
+          "pointer": "/properties/observed_at_monotonic_ns"
+        }
+      ],
+      "support": {
+        "status": "ephemeral_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "contracts/position-observation.v0.1.schema.json"
+        ]
+      },
+      "contract_owner": "CAL + RI/Chronograf + Somatic",
+      "validation_method": "Freshness claim requires matching boot, nonfuture time, finite position, absolute reference kind and evidence; no permission.",
+      "dependencies": [
+        "boot_identity",
+        "joint_reference",
+        "observation_authority"
+      ],
+      "historical_compatibility": "Never reconstruct live pose from historical reference or persist as current.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "position.position_rad",
+      "family": "live_position",
+      "meaning": "observed position or unknown",
+      "value_type": "scalar_or_null",
+      "unit": "rad",
+      "frame": "current boot and joint coordinate",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/position-observation.v0.1.schema.json",
+          "pointer": "/properties/position_rad"
+        }
+      ],
+      "support": {
+        "status": "ephemeral_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "contracts/position-observation.v0.1.schema.json"
+        ]
+      },
+      "contract_owner": "CAL + RI/Chronograf + Somatic",
+      "validation_method": "Freshness claim requires matching boot, nonfuture time, finite position, absolute reference kind and evidence; no permission.",
+      "dependencies": [
+        "boot_identity",
+        "joint_reference",
+        "observation_authority"
+      ],
+      "historical_compatibility": "Never reconstruct live pose from historical reference or persist as current.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "position.reference_kind",
+      "family": "live_position",
+      "meaning": "position reference kind",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "current boot and joint coordinate",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/position-observation.v0.1.schema.json",
+          "pointer": "/properties/reference_kind"
+        }
+      ],
+      "support": {
+        "status": "ephemeral_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "contracts/position-observation.v0.1.schema.json"
+        ]
+      },
+      "contract_owner": "CAL + RI/Chronograf + Somatic",
+      "validation_method": "Freshness claim requires matching boot, nonfuture time, finite position, absolute reference kind and evidence; no permission.",
+      "dependencies": [
+        "boot_identity",
+        "joint_reference",
+        "observation_authority"
+      ],
+      "historical_compatibility": "Never reconstruct live pose from historical reference or persist as current.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "profile.correction.evidence_ids",
+      "family": "metrology",
+      "meaning": "correction evidence links",
+      "value_type": "array",
+      "unit": "none",
+      "frame": "parameter-specific; no typed frame field",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Correction/properties/evidence_ids"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar, valid links; exact unit/operation only for supported preview.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.correction.operation",
+      "family": "metrology",
+      "meaning": "additive_delta/multiplicative_factor/absolute_override",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "parameter-specific; no typed frame field",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Correction/properties/operation"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar, valid links; exact unit/operation only for supported preview.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.correction.parameter_ref",
+      "family": "metrology",
+      "meaning": "target parameter reference",
+      "value_type": "reference",
+      "unit": "none",
+      "frame": "parameter-specific; no typed frame field",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Correction/properties/parameter_ref"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar, valid links; exact unit/operation only for supported preview.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.correction.unit",
+      "family": "metrology",
+      "meaning": "correction unit",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "parameter-specific; no typed frame field",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Correction/properties/unit"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar, valid links; exact unit/operation only for supported preview.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.correction.value",
+      "family": "metrology",
+      "meaning": "scalar proposed correction",
+      "value_type": "scalar",
+      "unit": "declared by unit",
+      "frame": "parameter-specific; no typed frame field",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Correction/properties/value"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar, valid links; exact unit/operation only for supported preview.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.corrections",
+      "family": "profile",
+      "meaning": "scalar proposed correction records",
+      "value_type": "array",
+      "unit": "none",
+      "frame": "parameter",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/corrections"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar and evidence links; only exact supported preview mappings.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.created_at",
+      "family": "profile",
+      "meaning": "profile creation timestamp",
+      "value_type": "datetime",
+      "unit": "ISO8601",
+      "frame": "profile",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/created_at"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "RFC3339 creation; not sensor exposure time.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.environment",
+      "family": "profile",
+      "meaning": "string-valued context map",
+      "value_type": "map",
+      "unit": "none",
+      "frame": "session",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/environment"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Preserve declarations; no typed operating-envelope validation.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.evidence",
+      "family": "profile",
+      "meaning": "evidence record collection",
+      "value_type": "array",
+      "unit": "none",
+      "frame": "artifact",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/evidence"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Unique IDs and valid digest syntax; no authenticity implied.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.evidence.chronon_ref",
+      "family": "evidence",
+      "meaning": "optional external history link",
+      "value_type": "reference_or_null",
+      "unit": "none",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Evidence/properties/chronon_ref"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + RI/History",
+      "validation_method": "Validate ID, origin, timestamp, digest syntax and links; external artifact authenticity/resolution separate.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.evidence.content_sha256",
+      "family": "evidence",
+      "meaning": "artifact content commitment",
+      "value_type": "digest",
+      "unit": "sha256",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Evidence/properties/content_sha256"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + RI/History",
+      "validation_method": "Validate ID, origin, timestamp, digest syntax and links; external artifact authenticity/resolution separate.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.evidence.id",
+      "family": "evidence",
+      "meaning": "evidence local identity",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Evidence/properties/id"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + RI/History",
+      "validation_method": "Validate ID, origin, timestamp, digest syntax and links; external artifact authenticity/resolution separate.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.evidence.origin",
+      "family": "evidence",
+      "meaning": "declared evidence origin",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Evidence/properties/origin"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + RI/History",
+      "validation_method": "Validate ID, origin, timestamp, digest syntax and links; external artifact authenticity/resolution separate.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.evidence.recorded_at",
+      "family": "evidence",
+      "meaning": "recorded timestamp (not necessarily exposure)",
+      "value_type": "datetime",
+      "unit": "ISO8601",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Evidence/properties/recorded_at"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + RI/History",
+      "validation_method": "Validate ID, origin, timestamp, digest syntax and links; external artifact authenticity/resolution separate.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.evidence.source_ref",
+      "family": "evidence",
+      "meaning": "external artifact locator",
+      "value_type": "reference",
+      "unit": "none",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Evidence/properties/source_ref"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + RI/History",
+      "validation_method": "Validate ID, origin, timestamp, digest syntax and links; external artifact authenticity/resolution separate.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.hardware",
+      "family": "profile",
+      "meaning": "hardware identity records",
+      "value_type": "array",
+      "unit": "none",
+      "frame": "component",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/hardware"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL + Core/Identity",
+      "validation_method": "Resolve UID/firmware claims independently.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.hardwareidentity.component_ref",
+      "family": "identity",
+      "meaning": "opaque component reference",
+      "value_type": "reference",
+      "unit": "none",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/HardwareIdentity/properties/component_ref"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + Identity/HAL",
+      "validation_method": "Check opaque component and claimed identity; actual device binding requires owner evidence.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.hardwareidentity.firmware_fingerprint",
+      "family": "identity",
+      "meaning": "claimed firmware fingerprint",
+      "value_type": "string_or_null",
+      "unit": "none",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/hal_mapping.jsonc",
+          "pointer": "/sensor_drivers_map/*/firmware_ref_str"
+        }
+      ],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/HardwareIdentity/properties/firmware_fingerprint"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + Identity/HAL",
+      "validation_method": "Check opaque component and claimed identity; actual device binding requires owner evidence.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.hardwareidentity.hardware_uid",
+      "family": "identity",
+      "meaning": "claimed physical component UID",
+      "value_type": "string_or_null",
+      "unit": "none",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/hal_mapping.jsonc",
+          "pointer": "/sensor_drivers_map/*/hardware_uid_str"
+        },
+        {
+          "file": "spec/01_foundation/hal_mapping.jsonc",
+          "pointer": "/actuator_drivers_map/*/hardware_uid_str"
+        }
+      ],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/HardwareIdentity/properties/hardware_uid"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + Identity/HAL",
+      "validation_method": "Check opaque component and claimed identity; actual device binding requires owner evidence.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.integrity_sha256",
+      "family": "profile",
+      "meaning": "local profile content seal",
+      "value_type": "digest_or_null",
+      "unit": "sha256",
+      "frame": "profile",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/integrity_sha256"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Actual CAL seal/verify; not signature or canonical Core root.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.joint_zero_references",
+      "family": "profile",
+      "meaning": "historical reference records",
+      "value_type": "array",
+      "unit": "none",
+      "frame": "joint",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/joint_zero_references"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Separate saved reference and live boot observation.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.jointzeroreference.encoder_zero_rad",
+      "family": "joint",
+      "meaning": "encoder zero reference",
+      "value_type": "scalar_or_null",
+      "unit": "rad",
+      "frame": "joint reference; sign/axis unqualified",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/JointZeroReference/properties/encoder_zero_rad"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite non-null angles and valid evidence links; exact joint/frame/zero and physical validation remain external.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.jointzeroreference.evidence_ids",
+      "family": "joint",
+      "meaning": "joint-reference evidence links",
+      "value_type": "array",
+      "unit": "none",
+      "frame": "joint reference; sign/axis unqualified",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/JointZeroReference/properties/evidence_ids"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite non-null angles and valid evidence links; exact joint/frame/zero and physical validation remain external.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.jointzeroreference.homing_procedure_ref",
+      "family": "joint",
+      "meaning": "homing procedure reference",
+      "value_type": "reference_or_null",
+      "unit": "none",
+      "frame": "joint reference; sign/axis unqualified",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/JointZeroReference/properties/homing_procedure_ref"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite non-null angles and valid evidence links; exact joint/frame/zero and physical validation remain external.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.jointzeroreference.initial_reference_rad",
+      "family": "joint",
+      "meaning": "initial reference position, not live position",
+      "value_type": "scalar_or_null",
+      "unit": "rad",
+      "frame": "joint reference; sign/axis unqualified",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/JointZeroReference/properties/initial_reference_rad"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite non-null angles and valid evidence links; exact joint/frame/zero and physical validation remain external.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.jointzeroreference.joint_ref",
+      "family": "joint",
+      "meaning": "logical joint reference",
+      "value_type": "reference",
+      "unit": "none",
+      "frame": "joint reference; sign/axis unqualified",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/JointZeroReference/properties/joint_ref"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite non-null angles and valid evidence links; exact joint/frame/zero and physical validation remain external.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.jointzeroreference.kinematic_zero_rad",
+      "family": "joint",
+      "meaning": "kinematic/model zero reference",
+      "value_type": "scalar_or_null",
+      "unit": "rad",
+      "frame": "joint reference; sign/axis unqualified",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/JointZeroReference/properties/kinematic_zero_rad"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite non-null angles and valid evidence links; exact joint/frame/zero and physical validation remain external.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.jointzeroreference.mechanical_zero_rad",
+      "family": "joint",
+      "meaning": "mechanical zero reference",
+      "value_type": "scalar_or_null",
+      "unit": "rad",
+      "frame": "joint reference; sign/axis unqualified",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/JointZeroReference/properties/mechanical_zero_rad"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite non-null angles and valid evidence links; exact joint/frame/zero and physical validation remain external.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.jointzeroreference.safe_rest_rad",
+      "family": "joint",
+      "meaning": "saved safe-rest reference, not safety permission",
+      "value_type": "scalar_or_null",
+      "unit": "rad",
+      "frame": "joint reference; sign/axis unqualified",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/JointZeroReference/properties/safe_rest_rad"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite non-null angles and valid evidence links; exact joint/frame/zero and physical validation remain external.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.measurement.evidence_ids",
+      "family": "metrology",
+      "meaning": "measurement evidence links",
+      "value_type": "array",
+      "unit": "none",
+      "frame": "parameter-specific; no typed frame field",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Measurement/properties/evidence_ids"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar/uncertainty >=0, nonempty unit and evidence links; physical accuracy not established.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.measurement.kind",
+      "family": "metrology",
+      "meaning": "observed or estimated claim",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "parameter-specific; no typed frame field",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Measurement/properties/kind"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar/uncertainty >=0, nonempty unit and evidence links; physical accuracy not established.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.measurement.parameter_ref",
+      "family": "metrology",
+      "meaning": "exact model-relative target path",
+      "value_type": "reference",
+      "unit": "none",
+      "frame": "parameter-specific; no typed frame field",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Measurement/properties/parameter_ref"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar/uncertainty >=0, nonempty unit and evidence links; physical accuracy not established.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.measurement.standard_uncertainty",
+      "family": "metrology",
+      "meaning": "scalar standard uncertainty",
+      "value_type": "scalar",
+      "unit": "same as value",
+      "frame": "parameter-specific; no typed frame field",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Measurement/properties/standard_uncertainty"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar/uncertainty >=0, nonempty unit and evidence links; physical accuracy not established.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.measurement.unit",
+      "family": "metrology",
+      "meaning": "measurement unit string",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "parameter-specific; no typed frame field",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Measurement/properties/unit"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar/uncertainty >=0, nonempty unit and evidence links; physical accuracy not established.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.measurement.value",
+      "family": "metrology",
+      "meaning": "scalar measured or estimated value",
+      "value_type": "scalar",
+      "unit": "declared by unit",
+      "frame": "parameter-specific; no typed frame field",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/Measurement/properties/value"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar/uncertainty >=0, nonempty unit and evidence links; physical accuracy not established.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.measurements",
+      "family": "profile",
+      "meaning": "scalar measurement records",
+      "value_type": "array",
+      "unit": "none",
+      "frame": "parameter",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/measurements"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Finite scalar, unit and evidence links; no typed vector support.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.mode",
+      "family": "profile",
+      "meaning": "calibration mode",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "session",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/mode"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Passive/guided structure; active rejected by actual validator.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.model_ref",
+      "family": "profile",
+      "meaning": "model reference",
+      "value_type": "reference",
+      "unit": "none",
+      "frame": "model",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/model_ref"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL + Core/Identity",
+      "validation_method": "Resolve exact canonical reference; no implied digest semantics.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.model_sha256",
+      "family": "profile",
+      "meaning": "legacy model digest claim",
+      "value_type": "digest",
+      "unit": "sha256",
+      "frame": "model",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/model_sha256"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL + Core/Identity",
+      "validation_method": "Legacy unqualified; never replace with source-root hash automatically.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.physical_instance_id",
+      "family": "profile",
+      "meaning": "claimed physical instance identifier",
+      "value_type": "reference",
+      "unit": "none",
+      "frame": "instance",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/physical_instance_id"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL + Core/Identity",
+      "validation_method": "Bind exact enrolled identity externally; caller claim only.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.previous_profile_id",
+      "family": "profile",
+      "meaning": "historical predecessor reference",
+      "value_type": "reference_or_null",
+      "unit": "none",
+      "frame": "profile",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/previous_profile_id"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Fork new ID; preserve parent; no evidence/correction carry-forward.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.profile_id",
+      "family": "profile",
+      "meaning": "profile revision identifier",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "instance",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/profile_id"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Unique immutable identifier; seal and no-clobber storage.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.schema_version",
+      "family": "profile",
+      "meaning": "profile schema version",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "profile",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/schema_version"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Exact version; reject incompatible revisions.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.state",
+      "family": "profile",
+      "meaning": "profile lifecycle state",
+      "value_type": "enum",
+      "unit": "none",
+      "frame": "profile",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/state"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Validate transition and evidence; validated is a claim not current applicability.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "no_new_canonical_field"
+    },
+    {
+      "id": "profile.validation",
+      "family": "profile",
+      "meaning": "review record or null",
+      "value_type": "object_or_null",
+      "unit": "none",
+      "frame": "profile",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/properties/validation"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs",
+          "src/revision.rs"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Passing record and required physical-origin claim for validated state; not independent metrology.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 property; retain strict ABI, no silent migration.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "profile.validationrecord.approver",
+      "family": "validation",
+      "meaning": "declared approver",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/ValidationRecord/properties/approver"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + Identity",
+      "validation_method": "Check record/time/evidence and state constraints; independent method and authenticated approval not yet proven.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.validationrecord.evidence_ids",
+      "family": "validation",
+      "meaning": "validation evidence links",
+      "value_type": "array",
+      "unit": "none",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/ValidationRecord/properties/evidence_ids"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + Identity",
+      "validation_method": "Check record/time/evidence and state constraints; independent method and authenticated approval not yet proven.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.validationrecord.method",
+      "family": "validation",
+      "meaning": "declared validation method",
+      "value_type": "string",
+      "unit": "none",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/ValidationRecord/properties/method"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + Identity",
+      "validation_method": "Check record/time/evidence and state constraints; independent method and authenticated approval not yet proven.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.validationrecord.passed",
+      "family": "validation",
+      "meaning": "recorded validation disposition",
+      "value_type": "boolean",
+      "unit": "none",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/ValidationRecord/properties/passed"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + Identity",
+      "validation_method": "Check record/time/evidence and state constraints; independent method and authenticated approval not yet proven.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "profile.validationrecord.validated_at",
+      "family": "validation",
+      "meaning": "validation time",
+      "value_type": "datetime",
+      "unit": "ISO8601",
+      "frame": "record scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [
+        {
+          "file": "contracts/calibration-profile.v0.1.schema.json",
+          "pointer": "/$defs/ValidationRecord/properties/validated_at"
+        }
+      ],
+      "support": {
+        "status": "profile_candidate",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "src/model.rs",
+          "src/validation.rs"
+        ]
+      },
+      "contract_owner": "CAL + Identity",
+      "validation_method": "Check record/time/evidence and state constraints; independent method and authenticated approval not yet proven.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance"
+      ],
+      "historical_compatibility": "Existing v0.1 field; preserve historical claim, no new evidence or implicit re-seal.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "range.bias_scale",
+      "family": "range",
+      "meaning": "Measured range bias and scale",
+      "value_type": "record",
+      "unit": "m and 1",
+      "frame": "sensor range frame",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + Perception",
+      "validation_method": "Independent known distances/materials, uncertainty.",
+      "dependencies": [
+        "sensor_identity",
+        "environment"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "sensor.mount_rotation_delta",
+      "family": "spatial",
+      "meaning": "Mount roll/pitch/yaw correction",
+      "value_type": "vector3",
+      "unit": "rad",
+      "frame": "nominal parent mount; RPY order not qualified",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/sensor_extrinsics_delta_map/*/mount_delta_rpy_rad_vec3_float"
+        }
+      ],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/sensors_mounting_map/*/mount_pose_rpy_rad_vec3_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "passive_inventory_only",
+        "inventory_unit": "rad",
+        "preview_operation": null,
+        "evidence_files": [
+          "src/passive.rs",
+          "docs/PASSIVE_CALIBRATION.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Finite length 3 inventory; frame/order and rigid composition must be explicit.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance",
+        "sensor_frame",
+        "parent_frame"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "sensor.mount_translation_delta",
+      "family": "spatial",
+      "meaning": "Mount translation correction",
+      "value_type": "vector3",
+      "unit": "m",
+      "frame": "nominal parent mount; composition/order not qualified",
+      "canonical_paths": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/sensor_extrinsics_delta_map/*/mount_delta_xyz_m_vec3_float"
+        }
+      ],
+      "related_core_paths": [
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/sensors_mounting_map/*/mount_pose_xyz_m_vec3_float"
+        }
+      ],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "passive_inventory_only",
+        "inventory_unit": "m",
+        "preview_operation": null,
+        "evidence_files": [
+          "src/passive.rs",
+          "docs/PASSIVE_CALIBRATION.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Finite length 3 inventory; require defined transform direction and independent target.",
+      "dependencies": [
+        "exact_instance_binding",
+        "model_revision",
+        "evidence_provenance",
+        "sensor_frame",
+        "parent_frame"
+      ],
+      "historical_compatibility": "Preserve legacy declaration and bytes; no automatic promotion to a measurement.",
+      "standard_disposition": "clarify_existing"
+    },
+    {
+      "id": "sensor.optical_frame",
+      "family": "spatial",
+      "meaning": "Exact optical frame and mounting/body transform convention",
+      "value_type": "reference",
+      "unit": "none",
+      "frame": "optical and parent frames",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Explicit handedness/axes and transform direction, no inferred A/B identity.",
+      "dependencies": [
+        "frame_graph",
+        "hardware_uid"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "sensor.relative_rotation",
+      "family": "spatial",
+      "meaning": "Measured sensor-to-sensor rotation",
+      "value_type": "matrix3x3",
+      "unit": "1",
+      "frame": "explicit from/to frames",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "experimental_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "tools/occhi_stereo/occhi_stereo.py"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Orthogonality, determinant +1, independent geometry and identities.",
+      "dependencies": [
+        "sensor_identity",
+        "frame_convention",
+        "reference_target"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "sensor.relative_translation",
+      "family": "spatial",
+      "meaning": "Measured sensor-to-sensor translation",
+      "value_type": "vector3",
+      "unit": "m",
+      "frame": "explicit from/to frames",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "experimental_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "tools/occhi_stereo/occhi_stereo.py"
+        ]
+      },
+      "contract_owner": "Core + CAL",
+      "validation_method": "Finite vector, measured physical scale and transform direction; not automatically nominal mount delta.",
+      "dependencies": [
+        "sensor_identity",
+        "physical_scale",
+        "frame_convention"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "session.procedure",
+      "family": "session",
+      "meaning": "Session ID, procedure/version, scope, environment, start/end and terminal disposition",
+      "value_type": "record",
+      "unit": "none",
+      "frame": "session",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Guarded session lifecycle, cancel/recovery, explicit methods and roles.",
+      "dependencies": [
+        "identity",
+        "time",
+        "evidence"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "stereo.baseline",
+      "family": "optics",
+      "meaning": "Norm of relative translation, nominal scale until reference verified",
+      "value_type": "scalar",
+      "unit": "m",
+      "frame": "stereo relative transform",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "experimental_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "tools/occhi_stereo/occhi_stereo.py"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Derive from exact T and unit, compare physical reference independently.",
+      "dependencies": [
+        "sensor.relative_translation"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "derived_artifact"
+    },
+    {
+      "id": "stereo.depth_validation",
+      "family": "validation",
+      "meaning": "Independent metric-depth error and uncertainty",
+      "value_type": "record",
+      "unit": "m",
+      "frame": "rectified optical frame",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + Perception",
+      "validation_method": "Known distances, held-out observations and sign; require independent scale.",
+      "dependencies": [
+        "stereo.disparity_convention",
+        "physical_scale",
+        "uncertainty"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "stereo.disparity_convention",
+      "family": "optics",
+      "meaning": "Physical A/B binding and signed disparity convention",
+      "value_type": "record",
+      "unit": "px",
+      "frame": "rectified stereo frames",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + RI/Perception",
+      "validation_method": "Independently identify sensors, sign and valid depth; no metric output until validated.",
+      "dependencies": [
+        "hardware_uid",
+        "optical_frame",
+        "physical_scale"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "stereo.projection",
+      "family": "optics",
+      "meaning": "Rectified projection matrices",
+      "value_type": "matrix3x4",
+      "unit": "mixed homogeneous projection",
+      "frame": "explicit rectified image/optical frames",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "experimental_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "tools/occhi_stereo/occhi_stereo.py"
+        ]
+      },
+      "contract_owner": "CAL + Perception",
+      "validation_method": "Bind exact K/D/R/T, mode, algorithm/version and convention; verify derived artifact, never separate editable authority.",
+      "dependencies": [
+        "camera.k",
+        "camera.distortion_coeffs",
+        "sensor.relative_rotation",
+        "sensor.relative_translation",
+        "camera.image_mode"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "derived_artifact"
+    },
+    {
+      "id": "stereo.rectification",
+      "family": "optics",
+      "meaning": "Rectification transforms per camera",
+      "value_type": "matrix3x3",
+      "unit": "1",
+      "frame": "explicit rectified image/optical frames",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "experimental_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "tools/occhi_stereo/occhi_stereo.py"
+        ]
+      },
+      "contract_owner": "CAL + Perception",
+      "validation_method": "Bind exact K/D/R/T, mode, algorithm/version and convention; verify derived artifact, never separate editable authority.",
+      "dependencies": [
+        "camera.k",
+        "camera.distortion_coeffs",
+        "sensor.relative_rotation",
+        "sensor.relative_translation",
+        "camera.image_mode"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "derived_artifact"
+    },
+    {
+      "id": "stereo.reference_target",
+      "family": "metrology",
+      "meaning": "Calibration target geometry, board spacing, physical scale claim and uncertainty",
+      "value_type": "record",
+      "unit": "m",
+      "frame": "reference target",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "experimental_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "tools/occhi_stereo/occhi_stereo.py"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Separate acquisition metadata from operator declaration and independent measurement; no 20/25 inference.",
+      "dependencies": [
+        "evidence",
+        "reference_instrument"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "stereo.reprojection",
+      "family": "optics",
+      "meaning": "Disparity-to-depth Q matrix",
+      "value_type": "matrix4x4",
+      "unit": "mixed; depends on disparity and length convention",
+      "frame": "explicit rectified image/optical frames",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "experimental_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "tools/occhi_stereo/occhi_stereo.py"
+        ]
+      },
+      "contract_owner": "CAL + Perception",
+      "validation_method": "Bind exact K/D/R/T, mode, algorithm/version and convention; verify derived artifact, never separate editable authority.",
+      "dependencies": [
+        "camera.k",
+        "camera.distortion_coeffs",
+        "sensor.relative_rotation",
+        "sensor.relative_translation",
+        "camera.image_mode"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "derived_artifact"
+    },
+    {
+      "id": "stereo.residuals",
+      "family": "validation",
+      "meaning": "Per-camera/stereo reprojection RMS and rectified vertical residual summaries",
+      "value_type": "record",
+      "unit": "px",
+      "frame": "image coordinates",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "experimental_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "tools/occhi_stereo/occhi_stereo.py"
+        ]
+      },
+      "contract_owner": "CAL",
+      "validation_method": "Record sample population and algorithm; repeatability not independent metric accuracy.",
+      "dependencies": [
+        "estimator",
+        "evidence",
+        "camera_mode"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "derived_artifact"
+    },
+    {
+      "id": "stereo.roi",
+      "family": "optics",
+      "meaning": "Valid rectified image region",
+      "value_type": "integer_vector4",
+      "unit": "px",
+      "frame": "explicit rectified image/optical frames",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "experimental_only",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "tools/occhi_stereo/occhi_stereo.py"
+        ]
+      },
+      "contract_owner": "CAL + Perception",
+      "validation_method": "Bind exact K/D/R/T, mode, algorithm/version and convention; verify derived artifact, never separate editable authority.",
+      "dependencies": [
+        "camera.k",
+        "camera.distortion_coeffs",
+        "sensor.relative_rotation",
+        "sensor.relative_translation",
+        "camera.image_mode"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "derived_artifact"
+    },
+    {
+      "id": "time.clock_domain",
+      "family": "temporal",
+      "meaning": "Source clock/domain/boot and timestamp origin",
+      "value_type": "record",
+      "unit": "none",
+      "frame": "clock domain",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "shared_owner_review",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "Chronograf + RI + CAL",
+      "validation_method": "Reuse owner clock identity; receipt != exposure; no fabricated time anchor.",
+      "dependencies": [
+        "clock_authority",
+        "observation_ref"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "time.clock_offset",
+      "family": "temporal",
+      "meaning": "Clock offset and uncertainty",
+      "value_type": "record",
+      "unit": "s",
+      "frame": "two explicit clock domains",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "Chronograf + CAL",
+      "validation_method": "Independent time alignment and valid scope; no host-only synchronization claim.",
+      "dependencies": [
+        "time.clock_domain",
+        "clock_authority"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "time.latency",
+      "family": "temporal",
+      "meaning": "Acquisition/feedback latency and jitter",
+      "value_type": "record",
+      "unit": "s",
+      "frame": "clock/stream scope",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "RI + Chronograf + CAL",
+      "validation_method": "Independent timestamp correlation and uncertainty.",
+      "dependencies": [
+        "time.clock_domain",
+        "time.clock_offset"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "shared_owner_contract"
+    },
+    {
+      "id": "validation.independent_result",
+      "family": "validation",
+      "meaning": "Protocol version, tolerance source, holdout data, per-check disposition and approval",
+      "value_type": "record",
+      "unit": "quantity-specific",
+      "frame": "scope-specific",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + Core/Safety",
+      "validation_method": "Independent reference and uncertainty, separate repeatability from accuracy.",
+      "dependencies": [
+        "metrology",
+        "identity",
+        "policy"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    },
+    {
+      "id": "validation.validity_conditions",
+      "family": "validation",
+      "meaning": "Per-scope applicability envelope, expiry and revalidation triggers",
+      "value_type": "record",
+      "unit": "quantity-specific",
+      "frame": "instance/component",
+      "canonical_paths": [],
+      "related_core_paths": [],
+      "cal_contract_paths": [],
+      "support": {
+        "status": "planned",
+        "inventory_unit": null,
+        "preview_operation": null,
+        "evidence_files": [
+          "docs/CALIBRATION_MASTER_CHECKLIST.md"
+        ]
+      },
+      "contract_owner": "CAL + EVOL + Safety",
+      "validation_method": "Temperature/payload/configuration and drift checks; unknown is not valid.",
+      "dependencies": [
+        "as_built_revision",
+        "environment",
+        "validation"
+      ],
+      "historical_compatibility": "No lossless v0.1 mapping guaranteed; retain original as historical, review new version explicitly.",
+      "standard_disposition": "versioned_extension"
+    }
+  ]
+}
