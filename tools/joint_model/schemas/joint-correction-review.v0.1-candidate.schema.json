@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:joint-correction-review:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "joint_model_raw_sha256",
+    "as_built_raw_sha256",
+    "source_profile_raw_sha256",
+    "sample_index",
+    "family_id",
+    "operation",
+    "target_family_id",
+    "nominal",
+    "interpretation_method_ref",
+    "legacy_session",
+    "grants_authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.joint-correction-review.v0.1-candidate"
+    },
+    "joint_model_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "as_built_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "source_profile_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "sample_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 63
+    },
+    "family_id": {
+      "enum": [
+        "joint.zero_offset",
+        "joint.mechanical_zero",
+        "joint.kinematic_zero",
+        "joint.initial_reference",
+        "joint.safe_rest_reference",
+        "encoder.zero_native",
+        "encoder.counts_per_unit",
+        "encoder.direction",
+        "joint.backlash",
+        "joint.hysteresis_width",
+        "joint.observed_range_lower",
+        "joint.observed_range_upper",
+        "transmission.output_per_input",
+        "transmission.direction",
+        "transmission.efficiency",
+        "dynamics.friction_factor",
+        "dynamics.damping_factor",
+        "dynamics.coulomb_friction",
+        "dynamics.viscous_friction",
+        "dynamics.damping",
+        "dynamics.stiffness",
+        "dynamics.compliance",
+        "dynamics.reflected_inertia",
+        "actuator.rotor_inertia",
+        "actuator.effort_constant",
+        "actuator.phase_resistance",
+        "actuator.phase_inductance"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "record_only",
+        "absolute_override",
+        "additive_delta",
+        "multiplicative_factor"
+      ]
+    },
+    "target_family_id": {
+      "anyOf": [
+        {
+          "enum": [
+            "joint.zero_offset",
+            "joint.mechanical_zero",
+            "joint.kinematic_zero",
+            "joint.initial_reference",
+            "joint.safe_rest_reference",
+            "encoder.zero_native",
+            "encoder.counts_per_unit",
+            "encoder.direction",
+            "joint.backlash",
+            "joint.hysteresis_width",
+            "joint.observed_range_lower",
+            "joint.observed_range_upper",
+            "transmission.output_per_input",
+            "transmission.direction",
+            "transmission.efficiency",
+            "dynamics.friction_factor",
+            "dynamics.damping_factor",
+            "dynamics.coulomb_friction",
+            "dynamics.viscous_friction",
+            "dynamics.damping",
+            "dynamics.stiffness",
+            "dynamics.compliance",
+            "dynamics.reflected_inertia",
+            "actuator.rotor_inertia",
+            "actuator.effort_constant",
+            "actuator.phase_resistance",
+            "actuator.phase_inductance"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nominal": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "pointer",
+            "raw_sha256",
+            "unit",
+            "coordinate_ref"
+          ],
+          "properties": {
+            "file": {
+              "enum": [
+                "spec/01_foundation/description.jsonc",
+                "spec/01_foundation/actuation_library.jsonc",
+                "spec/01_foundation/actuation_dynamics.jsonc"
+              ]
+            },
+            "pointer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "raw_sha256": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "coordinate_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "interpretation_method_ref": {
+      "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+    },
+    "legacy_session": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "manifest_raw_sha256",
+            "event_raw_sha256",
+            "estimate_event",
+            "correction_event"
+          ],
+          "properties": {
+            "manifest_raw_sha256": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "event_raw_sha256": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "estimate_event": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "raw_sha256"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+                },
+                "raw_sha256": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+                }
+              }
+            },
+            "correction_event": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "raw_sha256"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+                },
+                "raw_sha256": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "grants_authority": {
+      "const": false
+    }
+  }
+}

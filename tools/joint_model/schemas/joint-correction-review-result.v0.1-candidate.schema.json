@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:joint-correction-review-result:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_raw_sha256",
+    "joint_model_raw_sha256",
+    "joint_model_review_sha256",
+    "as_built_raw_sha256",
+    "source_profile_raw_sha256",
+    "source_resolution_sha256",
+    "family_id",
+    "sample_index",
+    "sample_kind",
+    "sample_value",
+    "sample_unit",
+    "target_family_id",
+    "operation",
+    "legacy_session_review_sha256",
+    "legacy_session_status",
+    "projection",
+    "status",
+    "review_status",
+    "reasons",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.joint-correction-review-result.v0.1-candidate"
+    },
+    "request_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "joint_model_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "joint_model_review_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "as_built_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "source_profile_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "source_resolution_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "family_id": {
+      "enum": [
+        "joint.zero_offset",
+        "joint.mechanical_zero",
+        "joint.kinematic_zero",
+        "joint.initial_reference",
+        "joint.safe_rest_reference",
+        "encoder.zero_native",
+        "encoder.counts_per_unit",
+        "encoder.direction",
+        "joint.backlash",
+        "joint.hysteresis_width",
+        "joint.observed_range_lower",
+        "joint.observed_range_upper",
+        "transmission.output_per_input",
+        "transmission.direction",
+        "transmission.efficiency",
+        "dynamics.friction_factor",
+        "dynamics.damping_factor",
+        "dynamics.coulomb_friction",
+        "dynamics.viscous_friction",
+        "dynamics.damping",
+        "dynamics.stiffness",
+        "dynamics.compliance",
+        "dynamics.reflected_inertia",
+        "actuator.rotor_inertia",
+        "actuator.effort_constant",
+        "actuator.phase_resistance",
+        "actuator.phase_inductance"
+      ]
+    },
+    "sample_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 63
+    },
+    "sample_kind": {
+      "enum": [
+        "measured",
+        "estimated",
+        "historical_declaration"
+      ]
+    },
+    "sample_value": {
+      "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Decimal"
+    },
+    "sample_unit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "target_family_id": {
+      "anyOf": [
+        {
+          "enum": [
+            "joint.zero_offset",
+            "joint.mechanical_zero",
+            "joint.kinematic_zero",
+            "joint.initial_reference",
+            "joint.safe_rest_reference",
+            "encoder.zero_native",
+            "encoder.counts_per_unit",
+            "encoder.direction",
+            "joint.backlash",
+            "joint.hysteresis_width",
+            "joint.observed_range_lower",
+            "joint.observed_range_upper",
+            "transmission.output_per_input",
+            "transmission.direction",
+            "transmission.efficiency",
+            "dynamics.friction_factor",
+            "dynamics.damping_factor",
+            "dynamics.coulomb_friction",
+            "dynamics.viscous_friction",
+            "dynamics.damping",
+            "dynamics.stiffness",
+            "dynamics.compliance",
+            "dynamics.reflected_inertia",
+            "actuator.rotor_inertia",
+            "actuator.effort_constant",
+            "actuator.phase_resistance",
+            "actuator.phase_inductance"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "operation": {
+      "enum": [
+        "record_only",
+        "absolute_override",
+        "additive_delta",
+        "multiplicative_factor"
+      ]
+    },
+    "legacy_session_review_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "legacy_session_status": {
+      "enum": [
+        "not_supplied",
+        "exact_candidate_metadata_link"
+      ]
+    },
+    "projection": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nominal_ref",
+            "nominal_value",
+            "operand_value",
+            "operand_unit",
+            "candidate_value",
+            "candidate_unit",
+            "coordinate_ref",
+            "operand_semantics",
+            "uncertainty",
+            "nominal_fragment_status"
+          ],
+          "properties": {
+            "nominal_ref": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file",
+                "pointer",
+                "raw_sha256",
+                "unit",
+                "coordinate_ref"
+              ],
+              "properties": {
+                "file": {
+                  "enum": [
+                    "spec/01_foundation/description.jsonc",
+                    "spec/01_foundation/actuation_library.jsonc",
+                    "spec/01_foundation/actuation_dynamics.jsonc"
+                  ]
+                },
+                "pointer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "raw_sha256": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "coordinate_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+                }
+              }
+            },
+            "nominal_value": {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Decimal"
+            },
+            "operand_value": {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Decimal"
+            },
+            "operand_unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "candidate_value": {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Decimal"
+            },
+            "candidate_unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "coordinate_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            },
+            "operand_semantics": {
+              "enum": [
+                "absolute_sample",
+                "derived_sample_minus_nominal",
+                "declared_factor"
+              ]
+            },
+            "uncertainty": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "unknown"
+                }
+              }
+            },
+            "nominal_fragment_status": {
+              "enum": [
+                "owner_fragment_checked",
+                "raw_root_bound_narrow_field_review"
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "record_only",
+        "candidate_projection",
+        "source_unresolved"
+      ]
+    },
+    "review_status": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grants_authority",
+        "source_verified",
+        "physical_identity_verified",
+        "evidence_origin_verified",
+        "time_qualified",
+        "metrology_certified",
+        "applicability_verified",
+        "effective_model_verified",
+        "approval_accepted",
+        "profile_committed",
+        "history_committed",
+        "actuation_enabled"
+      ],
+      "properties": {
+        "grants_authority": {
+          "const": false
+        },
+        "source_verified": {
+          "const": false
+        },
+        "physical_identity_verified": {
+          "const": false
+        },
+        "evidence_origin_verified": {
+          "const": false
+        },
+        "time_qualified": {
+          "const": false
+        },
+        "metrology_certified": {
+          "const": false
+        },
+        "applicability_verified": {
+          "const": false
+        },
+        "effective_model_verified": {
+          "const": false
+        },
+        "approval_accepted": {
+          "const": false
+        },
+        "profile_committed": {
+          "const": false
+        },
+        "history_committed": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        }
+      }
+    }
+  }
+}
