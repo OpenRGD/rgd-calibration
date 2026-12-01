@@ -88,6 +88,28 @@ class SessionReviewer:
         self.temporal=module("cal_session_core_d",root/"contracts/temporal-memory/v0.1.0/validate.py")
         self.v=validators()
 
+    # Versioned reviewers can supply their own closed schemas and value
+    # semantics. Default v0.1 behavior and wire schemas are unchanged.
+    def validate_value(self,value,manifest):
+        validate_value(value,manifest)
+
+    def compatible_values(self,a,b):
+        return identity(a)==identity(b) and met.compatible(a["quantity"],b["quantity"])
+
+    def validate_correction(self,estimate,payload):
+        v=estimate["value"];q=payload["candidate_value"]
+        with localcontext() as ctx:
+            ctx.prec=100;met.validate_quantity(q)
+        require(met.family_matches(met.load_families()[v["family_id"]],q) and
+                met.compatible(v["quantity"],q),"CORRECTION_QUANTITY_MISMATCH")
+        if payload["operation"]!="typed_review_only":
+            allowed=app.FAMILIES.get(v["family_id"])
+            require(allowed is not None and q["kind"]=="scalar" and payload["operation"]==allowed[3],
+                    "UNSUPPORTED_CORRECTION_OPERATION")
+
+    def result_version(self):
+        return "cal.session-review.v0.1-candidate"
+
     def review(self,manifest_raw,event_raws,*,evidence_packets=None,availability=(),comparison_packets=None):
         evidence_packets={} if evidence_packets is None else evidence_packets
         comparison_packets={} if comparison_packets is None else comparison_packets
@@ -162,7 +184,7 @@ class SessionReviewer:
                 leaf={key}
             elif kind=="measurement":
                 require(phase=="measuring","INVALID_MEASUREMENT_PHASE")
-                validate_value(p["value"],m)
+                self.validate_value(p["value"],m)
                 leaf=prior_leaves(p["evidence_refs"],{"evidence"})
                 origins={records[x]["payload"]["origin"] for x in leaf}
                 require(p["origin"] in origins,"MEASUREMENT_ORIGIN_MISMATCH")
@@ -173,7 +195,7 @@ class SessionReviewer:
                 phase="estimating"
             elif kind=="estimate":
                 require(phase=="estimating","INVALID_ESTIMATE_PHASE")
-                validate_value(p["value"],m)
+                self.validate_value(p["value"],m)
                 leaf=prior_leaves(p["input_refs"],{"evidence","measurement"})
                 # Measurement-to-estimate scope compatibility only; arbitrary
                 # multi-parameter fusion is a later typed estimator contract.
@@ -181,20 +203,12 @@ class SessionReviewer:
                     item=records[r["event_id"]]
                     if item["event_type"]=="measurement":
                         v=item["payload"]["value"]
-                        require(identity(v)==identity(p["value"]) and met.compatible(v["quantity"],p["value"]["quantity"]),
+                        require(self.compatible_values(v,p["value"]),
                                 "ESTIMATE_INPUT_SCOPE_MISMATCH")
             elif kind=="correction_proposed":
                 require(phase=="estimating","INVALID_CORRECTION_PHASE")
                 est=prior(p["estimate_ref"],{"estimate"});leaf=leaves[p["estimate_ref"]["event_id"]].copy()
-                v=est["value"];q=p["candidate_value"]
-                with localcontext() as ctx:
-                    ctx.prec=100;met.validate_quantity(q)
-                require(met.family_matches(met.load_families()[v["family_id"]],q) and
-                        met.compatible(v["quantity"],q),"CORRECTION_QUANTITY_MISMATCH")
-                if p["operation"]!="typed_review_only":
-                    allowed=app.FAMILIES.get(v["family_id"])
-                    require(allowed is not None and q["kind"]=="scalar" and p["operation"]==allowed[3],
-                            "UNSUPPORTED_CORRECTION_OPERATION")
+                self.validate_correction(est,p)
                 # The candidate is never applied or composed here.
             elif kind=="begin_validation":
                 require(phase=="estimating" and bool(prior_type("estimate")),"VALIDATION_ESTIMATE_MISSING")
@@ -275,7 +289,7 @@ class SessionReviewer:
         if any(r["reported_outcome"]!="pass_claim" for r in reviews):
             reasons.add("VALIDATION_REVIEW_INCOMPLETE")
         if phase not in TERMINAL:reasons.add("INCOMPLETE_SESSION_PREFIX")
-        out={"schema_version":"cal.session-review.v0.1-candidate","session_raw_sha256":mh,
+        out={"schema_version":self.result_version(),"session_raw_sha256":mh,
              "event_raw_sha256":event_hashes,"declared_mode":m["mode"],"phase":phase,
              "terminal":phase in TERMINAL,"candidate":candidate,"evidence":evidence,"validation_reviews":reviews,
              "reasons":sorted(reasons),"review_status":"REVIEW_REQUIRED","authority":{k:False for k in AUTH}}
