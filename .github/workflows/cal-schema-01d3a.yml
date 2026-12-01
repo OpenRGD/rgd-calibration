@@ -1,0 +1,86 @@
+name: CAL-SCHEMA-01D.3A identity evidence and time binding
+on:
+  pull_request:
+    paths:
+      - 'tools/binding/**'
+      - 'tests/test_cal_session_evidence_binding.py'
+      - 'docs/CAL_SCHEMA_01D3A_BINDING.md'
+      - '.github/workflows/cal-schema-01d3a.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/binding/**'
+      - 'tests/test_cal_session_evidence_binding.py'
+      - 'docs/CAL_SCHEMA_01D3A_BINDING.md'
+      - '.github/workflows/cal-schema-01d3a.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  owner-exchange:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CAL_01D3A_RI: ${{ github.workspace }}/_schema01d3a/ri
+      CAL_01D3A_HISTORY: ${{ github.workspace }}/_schema01d3a/history
+      CAL_01D3A_IDENTITY: ${{ github.workspace }}/_schema01d3a/identity
+      CAL_01D3A_EVOL: ${{ github.workspace }}/_schema01d3a/evol
+      CAL_01D2_HISTORY: ${{ github.workspace }}/_schema01d3a/history
+      CAL_01D2_LEGACY: ${{ github.workspace }}/_schema01d3a/legacy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: bb8a48037bd309d739b66ca36132bb2e6b288b38
+          path: _schema01d3a/ri
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: e793d29ea51b95635ed052e55feb88a56853bf34
+          path: _schema01d3a/history
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 4286f632120d94d8f042737fcf5ce92e55adaeb4
+          path: _schema01d3a/identity
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 35fc0703c55416ed4e67d2ac7bfdc95d9d45a60c
+          path: _schema01d3a/evol
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: 971c8c689942730b0a903c02fc2270d84a6c5ccb
+          path: _schema01d3a/legacy
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install 'jsonschema==4.23.0'
+      - name: Actual RI A03/A04/A06 and Core-C/Core-D/EVOL binding exchange
+        run: |
+          python -B -m unittest discover -s tests -p test_cal_session_evidence_binding.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_session_evidence_binding.py -v
+      - name: Retain session, historical and typed comparison regressions
+        run: |
+          test "$(git -C _schema01d3a/legacy rev-parse HEAD)" = 971c8c689942730b0a903c02fc2270d84a6c5ccb
+          python -B -m unittest discover -s tests -p test_cal_session_review.py -v
+          python -B -m unittest discover -s tests -p test_cal_historical_occhi.py -v
+          python -B -m unittest discover -s tests -p test_scoped_twin_comparison.py -v
+      - name: Actual unchanged owner temporal and identity conformance
+        run: |
+          PYTHONPATH="_schema01d3a/ri/src" python -B _schema01d3a/ri/tests_temporal/test_temporal_review.py
+          python -B _schema01d3a/identity/contracts/identity/embodiment-association/v0.1.0/conformance.py
