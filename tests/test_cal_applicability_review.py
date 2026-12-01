@@ -17,10 +17,12 @@ CORE=Path(os.environ["EVOL_CORE_CHECKOUT"])
 EVOL=Path(os.environ["CAL_01D_EVOL"])
 HISTORY=Path(os.environ["CAL_01D_HISTORY"])
 BINARY=Path(os.environ["EVOL_CAL_BINARY"])
-R=Reviewer(cal=CAL,evol=EVOL,core=CORE,history=HISTORY,binary=BINARY)
-# Reuse actual EVOL synthetic fixture and lifecycle helpers, not an imitation.
+# Import the EVOL fixture before the Core loader inserts its own conformance path.
+# Owner helper imports are exact; a same-named Core module cannot substitute.
+sys.path.insert(0,str(EVOL/"contracts/evolution/v0.2.0"))
 from calibration_impact_conformance import IndependentAssembliesFixture, SC
 from conformance import seal, successor, report, operation, correction, slot
+R=Reviewer(cal=CAL,evol=EVOL,core=CORE,history=HISTORY,binary=BINARY)
 
 EXAMPLE=CAL/"target/debug/examples/contract_exchange"
 EXCHANGE=json.loads(subprocess.check_output([str(EXAMPLE)],input=b"{}",timeout=30))
