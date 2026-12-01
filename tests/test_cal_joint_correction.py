@@ -86,7 +86,13 @@ class Tests(unittest.TestCase):
             for ref in r["nominal_rules"]:
                 self.assertTrue(any(x["file"]==ref["file"] and x["pointer"]==ref["pattern"] and
                                     not x["role"].startswith("legacy") for x in f["source_references"]))
-                self.assertNotIn("limit",ref["pattern"])
+                # A catalog group named performance_limits also contains Kt.
+                # Reject actual policy/limit leaves, not arbitrary substrings.
+                self.assertNotIn("limits_ideal",c.tokens(ref["pattern"]))
+                self.assertNotIn("joint_limits",c.tokens(ref["pattern"]))
+                self.assertNotIn("application_limits",c.tokens(ref["pattern"]))
+                self.assertNotIn("safety_envelopes_map",c.tokens(ref["pattern"]))
+                self.assertNotRegex(c.tokens(ref["pattern"])[-1],r"(^|_)(limit|max|peak|min)(_|$)")
 
     def test_absolute_replacement(self):
         x=self.call(self.request(sample("joint.backlash","0.003","rad"),"absolute_override","joint.backlash",BACK))
@@ -135,6 +141,19 @@ class Tests(unittest.TestCase):
     def test_wrong_nominal_field(self):
         s=sample("joint.backlash","0.002","rad")
         self.denied(self.request(s,"absolute_override","joint.backlash",DAMP),"NOMINAL_RULE_NOT_SUPPORTED")
+
+    def test_catalog_effort_constant_not_peak_torque_limit(self):
+        d=self.f.get("01_foundation/actuation_library.jsonc")
+        d["component_catalog_map"]["drive-model"]["performance_limits"]={
+            "torque_constant_kt_nm_a_float":0.095,"peak_torque_nm_float":48}
+        self.f.put("01_foundation/actuation_library.jsonc",d);self.seal()
+        s=sample("actuator.effort_constant","0.1","N*m/A","motor-axis")
+        r=self.request(s,"absolute_override","actuator.effort_constant",
+            "/component_catalog_map/drive-model/performance_limits/torque_constant_kt_nm_a_float",
+            "01_foundation/actuation_library.jsonc")
+        self.assertEqual(self.call(r)["projection"]["nominal_value"],"0.095")
+        r["nominal"]["pointer"]="/component_catalog_map/drive-model/performance_limits/peak_torque_nm_float"
+        self.denied(r,"NOMINAL_RULE_NOT_SUPPORTED")
 
     def test_factor_not_broadcast(self):
         s=sample("dynamics.friction_factor","1.2","1")
