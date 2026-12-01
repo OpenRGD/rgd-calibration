@@ -1,0 +1,149 @@
+name: CAL-SCHEMA-01D.3B.2A approval readiness and owner hierarchy
+on:
+  pull_request:
+    paths:
+      - 'tools/approval/**'
+      - 'tests/test_cal_approval_acceptance.py'
+      - 'docs/CAL_SCHEMA_01D3B2_ACCEPTANCE.md'
+      - '.github/workflows/cal-schema-01d3b2.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/approval/**'
+      - 'tests/test_cal_approval_acceptance.py'
+      - 'docs/CAL_SCHEMA_01D3B2_ACCEPTANCE.md'
+      - '.github/workflows/cal-schema-01d3b2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  owner-exchange:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CAL_01D3B2_CORE: ${{ github.workspace }}/_schema01d3b2/hierarchy
+      CAL_01D3B_CORE: ${{ github.workspace }}/_schema01d3b2/core
+      CAL_01D2_HISTORY: ${{ github.workspace }}/_schema01d3b2/history
+      CAL_01D2_LEGACY: ${{ github.workspace }}/_schema01d3b2/legacy
+      CAL_01D3A_HISTORY: ${{ github.workspace }}/_schema01d3b2/history
+      CAL_01D3A_IDENTITY: ${{ github.workspace }}/_schema01d3b2/identity
+      CAL_01D3A_EVOL: ${{ github.workspace }}/_schema01d3b2/evol
+      CAL_01D3A_RI: ${{ github.workspace }}/_schema01d3b2/ri
+      CORE_B_SCHEMA: ${{ github.workspace }}/_schema01d3b2/core-b/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+      PYTHONPATH: ${{ github.workspace }}/_schema01d3b2/periph
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 9cab96eb02d846c963bfe1bf102dd58d60408e21
+          path: _schema01d3b2/core
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: e793d29ea51b95635ed052e55feb88a56853bf34
+          path: _schema01d3b2/history
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 4286f632120d94d8f042737fcf5ce92e55adaeb4
+          path: _schema01d3b2/identity
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 35fc0703c55416ed4e67d2ac7bfdc95d9d45a60c
+          path: _schema01d3b2/evol
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: bb8a48037bd309d739b66ca36132bb2e6b288b38
+          path: _schema01d3b2/ri
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: 971c8c689942730b0a903c02fc2270d84a6c5ccb
+          path: _schema01d3b2/legacy
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 55a034ceb1cdaab8bed6848fcdde85c9436bc9e0
+          path: _schema01d3b2/core-b
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-periph
+          ref: a17c841a21755aa3c72fc8a4d3137937b52137c8
+          path: _schema01d3b2/periph
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 470d98ebb33ec92d27db46828dda7762d9dc8740
+          path: _schema01d3b2/hierarchy
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-periph
+          ref: f0ab5bb7edfb28c463879af02eeade53e5ba9baa
+          path: _schema01d3b2/periph-stored
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact original Core trust dependencies
+        env:
+          MATRIX_PYTHON: ${{ matrix.python }}
+        run: |
+          test "$(git -C _schema01d3b2/periph rev-parse HEAD)" = a17c841a21755aa3c72fc8a4d3137937b52137c8
+          case "$MATRIX_PYTHON" in
+            3.10) lock=_schema01d3b2/periph/requirements-host.py310-linux-x86_64.lock.txt; expected=b1647a07730085b744fc2fc127ce1e7a68a54d0f ;;
+            3.12) lock=_schema01d3b2/periph/requirements-host.lock.txt; expected=e9ae4582542aa07327691ab5c4352589377c0c5b ;;
+            *) exit 2 ;;
+          esac
+          test "$(git hash-object "$lock")" = "$expected"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
+          python -m pip install 'securesystemslib[crypto]==1.6.0'
+          python -m pip check
+      - name: Actual CAL readiness and Core-C.2D.1 owner exchange
+        run: |
+          python -B -m unittest discover -s tests -p test_cal_approval_acceptance.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_approval_acceptance.py -v
+          python -B -m unittest discover -s tests -p test_cal_approval_review.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_approval_review.py -v
+      - name: Unchanged Core hierarchy, trust, principal and provider conformance
+        run: |
+          python -B _schema01d3b2/hierarchy/contracts/identity/trust-hierarchy/v0.1.0/conformance.py
+          python -O -B _schema01d3b2/hierarchy/contracts/identity/trust-hierarchy/v0.1.0/conformance.py
+          python -B _schema01d3b2/core/contracts/identity/provider-trust/v0.1.0/conformance.py
+          python -B _schema01d3b2/core/contracts/identity/principal-binding/v0.1.0/conformance.py
+          python -B -m unittest discover -s _schema01d3b2/periph/authorization_candidate/tests -p test_provider_identity.py -v
+      - name: Retain CAL evidence binding and metrology / session regressions
+        run: |
+          python -B -m unittest discover -s tests -p test_cal_session_evidence_binding.py -v
+          python -B -m unittest discover -s tests -p test_cal_session_review.py -v
+          python -B -m unittest discover -s tests -p test_cal_historical_occhi.py -v
+          python -B -m unittest discover -s tests -p test_scoped_twin_comparison.py -v
+      - name: Independent PERIPH stored RI revocation lab (not CAL authorization)
+        env:
+          RI_CHECKOUT: ${{ github.workspace }}/_schema01d3b2/ri
+          PYTHONPATH: ${{ github.workspace }}/_schema01d3b2/periph-stored:${{ github.workspace }}/_schema01d3b2/ri/src
+        run: |
+          test "$(git -C _schema01d3b2/periph-stored rev-parse HEAD)" = f0ab5bb7edfb28c463879af02eeade53e5ba9baa
+          test "$(git hash-object _schema01d3b2/periph-stored/authorization_candidate/durable_revocation.py)" = 71cebe377e4f959dae1b7d0edf032b3c9cbe9669
+          test "$(git hash-object _schema01d3b2/periph-stored/authorization_candidate/revocation_delivery.py)" = 6ed17fa491674b35f562cb0d7a0108f2c9643f4b
+          python -B _schema01d3b2/periph-stored/labs/ri_release/conformance.py
+          python -O -B _schema01d3b2/periph-stored/labs/ri_release/conformance.py
+          git -C _schema01d3b2/ri diff --exit-code

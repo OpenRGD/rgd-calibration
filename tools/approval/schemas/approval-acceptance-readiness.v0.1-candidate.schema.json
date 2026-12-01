@@ -1,0 +1,430 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:approval-acceptance-readiness:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "original_review_result_sha256",
+    "original_request_raw_sha256",
+    "decision_envelope_raw_sha256",
+    "appointment_raw_sha256",
+    "principal_binding_raw_sha256",
+    "candidate_event",
+    "estimate_event",
+    "scope",
+    "recommendation",
+    "original_supplied_utc_bounds_s",
+    "hierarchy",
+    "owner_pins",
+    "gates",
+    "acceptance_status",
+    "review_status",
+    "reasons",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.approval-acceptance-readiness.v0.1-candidate"
+    },
+    "original_review_result_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "original_request_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "decision_envelope_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "appointment_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "principal_binding_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "candidate_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "raw_sha256"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "estimate_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "raw_sha256"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "scope": {
+      "anyOf": [
+        {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Scope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "recommendation": {
+      "enum": [
+        "recommend_accept",
+        "reject",
+        "request_revalidation",
+        "recommend_withdrawal"
+      ]
+    },
+    "original_supplied_utc_bounds_s": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "properties": {
+        "lower": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "upper": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "hierarchy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "anchor_raw_sha256",
+        "hierarchy_raw_sha256",
+        "receipt_raw_sha256",
+        "checkpoint_raw_sha256",
+        "retained_checkpoint_raw_sha256",
+        "claim_raw_sha256",
+        "checkpoint_sequence",
+        "supplied_utc_bounds_s",
+        "distinct_review_key_in_configured_hierarchy",
+        "recommendation_window_in_supplied_bounds"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_supplied",
+            "HIERARCHY_SIGNED_EVIDENCE_MATCH_ONLY"
+          ]
+        },
+        "anchor_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hierarchy_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receipt_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkpoint_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retained_checkpoint_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "claim_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkpoint_sequence": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "supplied_utc_bounds_s": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "lower",
+                "upper"
+              ],
+              "properties": {
+                "lower": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "upper": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "distinct_review_key_in_configured_hierarchy": {
+          "type": "boolean"
+        },
+        "recommendation_window_in_supplied_bounds": {
+          "enum": [
+            "not_assessed",
+            "within_supplied_bounds",
+            "outside_supplied_bounds"
+          ]
+        }
+      }
+    },
+    "owner_pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cal_parent",
+        "core_c2c",
+        "core_c2d1",
+        "periph_stored_review",
+        "chronograf",
+        "evol_e2"
+      ],
+      "properties": {
+        "cal_parent": {
+          "const": "d4478177435bc11887f8500310681998f7eba9c5"
+        },
+        "core_c2c": {
+          "const": "9cab96eb02d846c963bfe1bf102dd58d60408e21"
+        },
+        "core_c2d1": {
+          "const": "470d98ebb33ec92d27db46828dda7762d9dc8740"
+        },
+        "periph_stored_review": {
+          "const": "f0ab5bb7edfb28c463879af02eeade53e5ba9baa"
+        },
+        "chronograf": {
+          "const": "80dc9cc3dd0cf16a94a0c6b08ce4c8c5a37ae6b5"
+        },
+        "evol_e2": {
+          "const": "8eb2b8b2fff47d76b6b6d5800b3baaf96b3d8bc4"
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protected_trust_and_current_checkpoint",
+        "authenticated_holder_and_appointment",
+        "domain_approval_authority_and_policy",
+        "qualified_review_and_measurement_time",
+        "historical_subject_and_current_accepted_body",
+        "current_evidence_access_and_origin",
+        "independent_metrology_and_typed_applicability",
+        "durable_acceptance_and_commit"
+      ],
+      "properties": {
+        "protected_trust_and_current_checkpoint": {
+          "const": "HOLD"
+        },
+        "authenticated_holder_and_appointment": {
+          "const": "HOLD"
+        },
+        "domain_approval_authority_and_policy": {
+          "const": "HOLD"
+        },
+        "qualified_review_and_measurement_time": {
+          "const": "HOLD"
+        },
+        "historical_subject_and_current_accepted_body": {
+          "const": "HOLD"
+        },
+        "current_evidence_access_and_origin": {
+          "const": "HOLD"
+        },
+        "independent_metrology_and_typed_applicability": {
+          "const": "HOLD"
+        },
+        "durable_acceptance_and_commit": {
+          "const": "HOLD"
+        }
+      }
+    },
+    "acceptance_status": {
+      "enum": [
+        "HOLD_OWNER_PREREQUISITES",
+        "RECOMMENDATION_NOT_FOR_ACCEPTANCE"
+      ]
+    },
+    "review_status": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 192
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grants_authority",
+        "reviewer_authenticated",
+        "appointment_verified",
+        "current_authority_verified",
+        "holder_verified",
+        "time_qualified",
+        "physical_identity_verified",
+        "current_head_verified",
+        "current_access_verified",
+        "evidence_origin_verified",
+        "metrology_certified",
+        "applicability_verified",
+        "approval_accepted",
+        "profile_committed",
+        "history_committed",
+        "actuation_enabled"
+      ],
+      "properties": {
+        "grants_authority": {
+          "const": false
+        },
+        "reviewer_authenticated": {
+          "const": false
+        },
+        "appointment_verified": {
+          "const": false
+        },
+        "current_authority_verified": {
+          "const": false
+        },
+        "holder_verified": {
+          "const": false
+        },
+        "time_qualified": {
+          "const": false
+        },
+        "physical_identity_verified": {
+          "const": false
+        },
+        "current_head_verified": {
+          "const": false
+        },
+        "current_access_verified": {
+          "const": false
+        },
+        "evidence_origin_verified": {
+          "const": false
+        },
+        "metrology_certified": {
+          "const": false
+        },
+        "applicability_verified": {
+          "const": false
+        },
+        "approval_accepted": {
+          "const": false
+        },
+        "profile_committed": {
+          "const": false
+        },
+        "history_committed": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        }
+      }
+    }
+  }
+}

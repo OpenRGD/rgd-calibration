@@ -188,8 +188,9 @@ A merged candidate **does not** turn RI's independent [Draft PR #4](https://gith
 - [x] 01D.1: [Scoped historical profile/evidence applicability candidate and owner exchange](CAL_SCHEMA_01D_APPLICABILITY.md), #21 merged after 17/17 CI; owner authority pending.
 - [x] 01D.2: [Typed session chain, estimates and historical OCCHI reconciliation](CAL_SCHEMA_01D2_SESSIONS.md), #22 merged after 18/18 CI; not durable commit.
 - [x] 01D.3A: [Identity/evidence/time exact binding](CAL_SCHEMA_01D3A_BINDING.md), #23 merged after 17/17 CI; qualified owner time and positive authority HOLD.
-- [ ] 01D.3B.1: [Signed review recommendation / Core trust exchange](CAL_SCHEMA_01D3B_APPROVAL.md); CI and owner review, not accepted approval.
-- [ ] 01D.3B.2: Authenticated current appointment/holder/role/purpose, owner proof/revocation, typed applicability, accepted head and qualified time.
+- [x] 01D.3B.1: [Signed review recommendation / Core trust exchange](CAL_SCHEMA_01D3B_APPROVAL.md), #24 merged after 17/17 CI; not accepted approval.
+- [ ] 01D.3B.2A: [Pre-acceptance / Core hierarchy and owner gate register](CAL_SCHEMA_01D3B2_ACCEPTANCE.md); actual CI and owner review; no positive authority.
+- [ ] 01D.3B.2B: Actual authenticated current appointment/holder/role/purpose, owner approval/revocation, qualified time, accepted historical/current body and typed applicability; all eight owner gates must close before positive approval.
 - [ ] 01D.3C: Immutable commit/recovery and Core RGD manifest integration, durable lifecycle and cross-model review.
 - [ ] 01E–01H: Extend reviewed families, validate backward compatibility and submit normative Core review.
 
