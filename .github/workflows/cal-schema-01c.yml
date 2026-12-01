@@ -1,0 +1,63 @@
+name: CAL-SCHEMA-01C typed metrology and scoped twin comparison
+on:
+  pull_request:
+    paths:
+      - 'docs/compatibility/cal-metrology-family-map*'
+      - 'tools/metrology/**'
+      - 'scripts/check_cal_metrology_owner_pins.py'
+      - 'tests/test_scoped_twin_comparison.py'
+      - 'docs/CAL_SCHEMA_01C_TYPED_METROLOGY.md'
+      - '.github/workflows/cal-schema-01c.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/compatibility/cal-metrology-family-map*'
+      - 'tools/metrology/**'
+      - 'scripts/check_cal_metrology_owner_pins.py'
+      - 'tests/test_scoped_twin_comparison.py'
+      - 'docs/CAL_SCHEMA_01C_TYPED_METROLOGY.md'
+      - '.github/workflows/cal-schema-01c.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conformance:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: afe1a831b950a4e6560f0285a0103fc4eaa343b7
+          path: _schema01c/core
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: 292d42aab5e04392b736693233811734bffb603e
+          path: _schema01c/cal
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 4a14e72e0642d4a9345641f5aad70893daf20e8a
+          path: _schema01c/evol
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install 'jsonschema==4.23.0'
+      - run: |
+          python -B -m unittest discover -s tests -p test_scoped_twin_comparison.py -v
+          python -O -B -m unittest discover -s tests -p test_scoped_twin_comparison.py -v
+          python -B -m unittest discover -s tests -p test_cal_instance_twin_review.py -v
+          python -B -m unittest discover -s tests -p test_cal_parameter_register.py -v
+          python -B scripts/check_cal_metrology_owner_pins.py --core _schema01c/core --cal _schema01c/cal --evol _schema01c/evol
