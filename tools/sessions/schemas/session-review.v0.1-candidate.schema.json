@@ -1,0 +1,469 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "EventRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "raw_sha256"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "TypedValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family_id",
+        "parameter_ref",
+        "component_ref",
+        "scope",
+        "quantity",
+        "uncertainty"
+      ],
+      "properties": {
+        "family_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "parameter_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "component_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Scope"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quantity": {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Quantity"
+        },
+        "uncertainty": {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Uncertainty"
+        }
+      }
+    },
+    "SessionContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "instance_scope",
+        "as_built_revision",
+        "conditions_ref"
+      ],
+      "properties": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest_profile",
+            "source_root"
+          ],
+          "properties": {
+            "digest_profile": {
+              "const": "OPENRGD_SOURCE_TREE_SHA256_V1"
+            },
+            "source_root": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        "instance_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace_ref",
+            "instance_ref"
+          ],
+          "properties": {
+            "namespace_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            },
+            "instance_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            }
+          }
+        },
+        "as_built_revision": {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/AsBuiltRef"
+        },
+        "conditions_ref": {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+        }
+      }
+    }
+  },
+  "$id": "urn:openrgd:cal:session-review:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "session_raw_sha256",
+    "event_raw_sha256",
+    "declared_mode",
+    "phase",
+    "terminal",
+    "candidate",
+    "evidence",
+    "validation_reviews",
+    "reasons",
+    "review_status",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.session-review.v0.1-candidate"
+    },
+    "session_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "event_raw_sha256": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "maxItems": 512
+    },
+    "declared_mode": {
+      "enum": [
+        "guided",
+        "historical_import",
+        "synthetic"
+      ]
+    },
+    "phase": {
+      "enum": [
+        "declared",
+        "inspected",
+        "measuring",
+        "estimating",
+        "validating",
+        "candidate_recorded",
+        "cancelled",
+        "aborted",
+        "failed"
+      ]
+    },
+    "terminal": {
+      "type": "boolean"
+    },
+    "candidate": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "event_ref",
+            "estimate_refs",
+            "validation_refs",
+            "correction_refs"
+          ],
+          "properties": {
+            "event_ref": {
+              "$ref": "#/$defs/EventRef"
+            },
+            "estimate_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EventRef"
+              },
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "validation_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EventRef"
+              },
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "correction_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EventRef"
+              },
+              "minItems": 0,
+              "maxItems": 128,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "origin",
+          "content_sha256",
+          "source_ref",
+          "digest_interpretation",
+          "local_byte_status",
+          "availability_report_sha256",
+          "reported_states",
+          "availability_conflict",
+          "related_hold_report_sha256"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "origin": {
+            "enum": [
+              "physical_sensor",
+              "human_measurement",
+              "simulation",
+              "nominal_model",
+              "derived",
+              "unknown"
+            ]
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "digest_interpretation": {
+            "enum": [
+              "legacy_unqualified",
+              "raw_bytes_sha256_review"
+            ]
+          },
+          "local_byte_status": {
+            "enum": [
+              "unqualified_digest",
+              "not_supplied",
+              "withheld_for_review",
+              "raw_bytes_match",
+              "raw_bytes_mismatch"
+            ]
+          },
+          "availability_report_sha256": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "minItems": 0,
+            "maxItems": 128
+          },
+          "reported_states": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "AVAILABLE",
+                "WITHHELD",
+                "MISSING",
+                "REDACTED",
+                "ERASED"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 5
+          },
+          "availability_conflict": {
+            "type": "boolean"
+          },
+          "related_hold_report_sha256": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "minItems": 0,
+            "maxItems": 128
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "validation_reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_ref",
+          "estimate_ref",
+          "method",
+          "reported_outcome",
+          "independence",
+          "comparison_status",
+          "comparison_request_raw_sha256",
+          "comparison_result_raw_sha256"
+        ],
+        "properties": {
+          "event_ref": {
+            "$ref": "#/$defs/EventRef"
+          },
+          "estimate_ref": {
+            "$ref": "#/$defs/EventRef"
+          },
+          "method": {
+            "enum": [
+              "computational_replay",
+              "independent_reference",
+              "schema_review"
+            ]
+          },
+          "reported_outcome": {
+            "enum": [
+              "pass_claim",
+              "fail_claim",
+              "indeterminate",
+              "not_assessed"
+            ]
+          },
+          "independence": {
+            "enum": [
+              "not_claimed",
+              "disjoint_declared_bytes_only"
+            ]
+          },
+          "comparison_status": {
+            "enum": [
+              "not_supplied",
+              "recomputed_diagnostic",
+              "context_mismatch"
+            ]
+          },
+          "comparison_request_raw_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comparison_result_raw_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "review_status": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grants_authority",
+        "source_verified",
+        "historical_subject_verified",
+        "physical_identity_verified",
+        "evidence_origin_verified",
+        "availability_verified",
+        "time_qualified",
+        "metrology_certified",
+        "applicability_verified",
+        "profile_committed",
+        "history_committed",
+        "actuation_enabled"
+      ],
+      "properties": {
+        "grants_authority": {
+          "const": false
+        },
+        "source_verified": {
+          "const": false
+        },
+        "historical_subject_verified": {
+          "const": false
+        },
+        "physical_identity_verified": {
+          "const": false
+        },
+        "evidence_origin_verified": {
+          "const": false
+        },
+        "availability_verified": {
+          "const": false
+        },
+        "time_qualified": {
+          "const": false
+        },
+        "metrology_certified": {
+          "const": false
+        },
+        "applicability_verified": {
+          "const": false
+        },
+        "profile_committed": {
+          "const": false
+        },
+        "history_committed": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        }
+      }
+    }
+  }
+}

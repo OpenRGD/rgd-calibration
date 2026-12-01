@@ -112,6 +112,52 @@ def scope_key(context):
     return context["instance_scope"]
 
 
+def review_evidence_entries(temporal,entries,decl,needed,packets,availability):
+    by_id={e["id"]:e for e in entries}
+    rows={x["evidence_id"]:x for x in decl}
+    require(len(rows)==len(decl) and set(rows)==needed,"EVIDENCE_SCOPE_MISMATCH")
+    require(type(packets) is dict and set(packets)<=needed,"UNDECLARED_EVIDENCE_PACKET")
+    for key,x in rows.items():
+        e=by_id[key]
+        require(x["source_ref"]==e["source_ref"] and x["content_sha256"]==e["content_sha256"],"EVIDENCE_REF_MISMATCH")
+    # Core-D uses exact artifact pair only under explicit raw-byte
+    # interpretation. No reinterpretation of every legacy content_sha256.
+    keys={(x["source_ref"],x["content_sha256"]) for x in decl if x["digest_interpretation"]=="raw_bytes_sha256_review"}
+    reports={}
+    ids=set()
+    for raw in availability:
+        v=temporal.validate(decode(raw))
+        require(v["record_type"]=="EvidenceAvailability","AVAILABILITY_RECORD_REQUIRED")
+        pair=(v["evidence_ref"],v["content_sha256"])
+        require(pair in keys and v["record_id"] not in ids,"AVAILABILITY_REF_OR_ID_MISMATCH")
+        ids.add(v["record_id"])
+        reports.setdefault(pair,[]).append((v["reported_state"],sha(raw)))
+    held_by_digest={}
+    hold_states={"WITHHELD","MISSING","REDACTED","ERASED"}
+    for (_,digest), records in reports.items():
+        held_by_digest.setdefault(digest,set()).update(h for state,h in records if state in hold_states)
+    result=[]
+    for key,x in sorted(rows.items()):
+        e=by_id[key]
+        reports_for=reports.get((x["source_ref"],x["content_sha256"]),[]) if x["digest_interpretation"]=="raw_bytes_sha256_review" else []
+        states=sorted({v for v,_ in reports_for})
+        alias_holds=sorted(held_by_digest.get(x["content_sha256"],set()) - {h for _,h in reports_for})
+        if x["digest_interpretation"]=="legacy_unqualified":
+            status="unqualified_digest"
+        elif set(states)&hold_states or alias_holds:
+            status="withheld_for_review"
+        elif key not in packets:
+            status="not_supplied"
+        else:
+            status="raw_bytes_match" if sha(packets[key])==x["content_sha256"] else "raw_bytes_mismatch"
+        result.append({"evidence_id":key,"origin":e["origin"],"content_sha256":e["content_sha256"],
+                       "source_ref":x["source_ref"],"digest_interpretation":x["digest_interpretation"],
+                       "local_byte_status":status,"availability_report_sha256":sorted(h for _,h in reports_for),
+                       "reported_states":states,"availability_conflict":len(states)>1,
+                       "related_hold_report_sha256":alias_holds})
+    return result
+
+
 class Reviewer:
     """Trusted offline configuration, single owner checkout per process.
 
@@ -190,49 +236,7 @@ class Reviewer:
                   and slot["component_instance_claim"] is not None)
 
     def evidence_review(self,p,decl,needed,packets,availability):
-        by_id={e["id"]:e for e in p["evidence"]}
-        rows={x["evidence_id"]:x for x in decl}
-        require(len(rows)==len(decl) and set(rows)==needed,"EVIDENCE_SCOPE_MISMATCH")
-        require(type(packets) is dict and set(packets)<=needed,"UNDECLARED_EVIDENCE_PACKET")
-        for key,x in rows.items():
-            e=by_id[key]
-            require(x["source_ref"]==e["source_ref"] and x["content_sha256"]==e["content_sha256"],"EVIDENCE_REF_MISMATCH")
-        # Core-D uses exact artifact pair only under explicit raw-byte
-        # interpretation. No reinterpretation of every legacy content_sha256.
-        keys={(x["source_ref"],x["content_sha256"]) for x in decl if x["digest_interpretation"]=="raw_bytes_sha256_review"}
-        reports={}
-        ids=set()
-        for raw in availability:
-            v=self.temporal.validate(decode(raw))
-            require(v["record_type"]=="EvidenceAvailability","AVAILABILITY_RECORD_REQUIRED")
-            pair=(v["evidence_ref"],v["content_sha256"])
-            require(pair in keys and v["record_id"] not in ids,"AVAILABILITY_REF_OR_ID_MISMATCH")
-            ids.add(v["record_id"])
-            reports.setdefault(pair,[]).append((v["reported_state"],sha(raw)))
-        held_by_digest={}
-        hold_states={"WITHHELD","MISSING","REDACTED","ERASED"}
-        for (_,digest), records in reports.items():
-            held_by_digest.setdefault(digest,set()).update(h for state,h in records if state in hold_states)
-        result=[]
-        for key,x in sorted(rows.items()):
-            e=by_id[key]
-            reports_for=reports.get((x["source_ref"],x["content_sha256"]),[]) if x["digest_interpretation"]=="raw_bytes_sha256_review" else []
-            states=sorted({v for v,_ in reports_for})
-            alias_holds=sorted(held_by_digest.get(x["content_sha256"],set()) - {h for _,h in reports_for})
-            if x["digest_interpretation"]=="legacy_unqualified":
-                status="unqualified_digest"
-            elif set(states)&hold_states or alias_holds:
-                status="withheld_for_review"
-            elif key not in packets:
-                status="not_supplied"
-            else:
-                status="raw_bytes_match" if sha(packets[key])==x["content_sha256"] else "raw_bytes_mismatch"
-            result.append({"evidence_id":key,"origin":e["origin"],"content_sha256":e["content_sha256"],
-                           "source_ref":x["source_ref"],"digest_interpretation":x["digest_interpretation"],
-                           "local_byte_status":status,"availability_report_sha256":sorted(h for _,h in reports_for),
-                           "reported_states":states,"availability_conflict":len(states)>1,
-                           "related_hold_report_sha256":alias_holds})
-        return result
+        return review_evidence_entries(self.temporal,p["evidence"],decl,needed,packets,availability)
 
     def review(self,request_raw,profile_raw,before_raw,*,after_raw=None,mutation_raw=None,
                bundle=None,conformance_raw=None,passive_raw=None,packets=None,availability=(),
