@@ -1,0 +1,494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:joint-actuator-parameter-model:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "context",
+    "joint_ref",
+    "joint_kind",
+    "joint_coordinate",
+    "actuator",
+    "encoder",
+    "transmission",
+    "homing_procedure_ref",
+    "samples",
+    "grants_authority",
+    "homing_requirement"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.joint-actuator-parameter-model.v0.1-candidate"
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "instance_scope",
+        "as_built_revision",
+        "conditions_ref"
+      ],
+      "properties": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest_profile",
+            "source_root"
+          ],
+          "properties": {
+            "digest_profile": {
+              "const": "OPENRGD_SOURCE_TREE_SHA256_V1"
+            },
+            "source_root": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        "instance_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace_ref",
+            "instance_ref"
+          ],
+          "properties": {
+            "namespace_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            },
+            "instance_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            }
+          }
+        },
+        "as_built_revision": {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/AsBuiltRef"
+        },
+        "conditions_ref": {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+        }
+      }
+    },
+    "joint_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+    },
+    "joint_kind": {
+      "enum": [
+        "REVOLUTE",
+        "CONTINUOUS",
+        "PRISMATIC"
+      ]
+    },
+    "joint_coordinate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "kind",
+        "frame_ref"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "kind": {
+          "enum": [
+            "angular",
+            "linear"
+          ]
+        },
+        "frame_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        }
+      }
+    },
+    "actuator": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "actuator_ref",
+            "slot_id",
+            "component_instance_claim",
+            "firmware_artifact",
+            "coordinate"
+          ],
+          "properties": {
+            "actuator_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            },
+            "slot_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            },
+            "component_instance_claim": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "namespace_ref",
+                "instance_ref",
+                "assurance"
+              ],
+              "properties": {
+                "namespace_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+                },
+                "instance_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+                },
+                "assurance": {
+                  "enum": [
+                    "LOCAL_PROVISIONAL",
+                    "EXTERNAL_REFERENCE_UNVERIFIED"
+                  ]
+                }
+              }
+            },
+            "firmware_artifact": {
+              "anyOf": [
+                {
+                  "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "coordinate": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ref",
+                "kind",
+                "frame_ref"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+                },
+                "kind": {
+                  "enum": [
+                    "angular",
+                    "linear"
+                  ]
+                },
+                "frame_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "encoder": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "encoder_ref",
+            "sensed_coordinate_ref",
+            "representation",
+            "counter_semantics",
+            "reference_scope",
+            "boot_ref"
+          ],
+          "properties": {
+            "encoder_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            },
+            "sensed_coordinate_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            },
+            "representation": {
+              "const": "native_count"
+            },
+            "counter_semantics": {
+              "enum": [
+                "single_turn",
+                "multi_turn",
+                "incremental",
+                "unknown"
+              ]
+            },
+            "reference_scope": {
+              "enum": [
+                "boot_scoped",
+                "persistent_claim",
+                "unknown"
+              ]
+            },
+            "boot_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "transmission": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "input_coordinate_ref",
+            "output_coordinate_ref",
+            "external_relation_ref"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "independent_single_axis",
+                "coupled_or_nonlinear_unresolved"
+              ]
+            },
+            "input_coordinate_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            },
+            "output_coordinate_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            },
+            "external_relation_ref": {
+              "anyOf": [
+                {
+                  "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "homing_procedure_ref": {
+      "anyOf": [
+        {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "family_id",
+          "kind",
+          "value",
+          "unit",
+          "coordinate_ref",
+          "uncertainty",
+          "method_ref",
+          "evidence_refs"
+        ],
+        "properties": {
+          "family_id": {
+            "enum": [
+              "joint.zero_offset",
+              "joint.mechanical_zero",
+              "joint.kinematic_zero",
+              "joint.initial_reference",
+              "joint.safe_rest_reference",
+              "encoder.zero_native",
+              "encoder.counts_per_unit",
+              "encoder.direction",
+              "joint.backlash",
+              "joint.hysteresis_width",
+              "joint.observed_range_lower",
+              "joint.observed_range_upper",
+              "transmission.output_per_input",
+              "transmission.direction",
+              "transmission.efficiency",
+              "dynamics.friction_factor",
+              "dynamics.damping_factor",
+              "dynamics.coulomb_friction",
+              "dynamics.viscous_friction",
+              "dynamics.damping",
+              "dynamics.stiffness",
+              "dynamics.compliance",
+              "dynamics.reflected_inertia",
+              "actuator.rotor_inertia",
+              "actuator.effort_constant",
+              "actuator.phase_resistance",
+              "actuator.phase_inductance"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "measured",
+              "estimated",
+              "historical_declaration"
+            ]
+          },
+          "value": {
+            "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Decimal"
+          },
+          "unit": {
+            "enum": [
+              "1",
+              "H",
+              "N",
+              "N*m",
+              "N*m*s/rad",
+              "N*m/A",
+              "N*m/rad",
+              "N*s/m",
+              "N/A",
+              "N/m",
+              "count",
+              "count/m",
+              "count/rad",
+              "kg",
+              "kg*m^2",
+              "m",
+              "m/N",
+              "m/m",
+              "m/rad",
+              "ohm",
+              "rad",
+              "rad/(N*m)",
+              "rad/m",
+              "rad/rad"
+            ]
+          },
+          "coordinate_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+          },
+          "uncertainty": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "unknown"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "value",
+                  "unit",
+                  "method_ref"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "standard_uncertainty"
+                  },
+                  "value": {
+                    "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Decimal"
+                  },
+                  "unit": {
+                    "enum": [
+                      "1",
+                      "H",
+                      "N",
+                      "N*m",
+                      "N*m*s/rad",
+                      "N*m/A",
+                      "N*m/rad",
+                      "N*s/m",
+                      "N/A",
+                      "N/m",
+                      "count",
+                      "count/m",
+                      "count/rad",
+                      "kg",
+                      "kg*m^2",
+                      "m",
+                      "m/N",
+                      "m/m",
+                      "m/rad",
+                      "ohm",
+                      "rad",
+                      "rad/(N*m)",
+                      "rad/m",
+                      "rad/rad"
+                    ]
+                  },
+                  "method_ref": {
+                    "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+                  }
+                }
+              }
+            ]
+          },
+          "method_ref": {
+            "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            "minItems": 1,
+            "maxItems": 32,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "homing_requirement": {
+      "enum": [
+        "unknown",
+        "required_claim",
+        "not_required_claim"
+      ]
+    }
+  }
+}

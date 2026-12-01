@@ -1,0 +1,571 @@
+{
+  "schema_version": "0.1.0-candidate",
+  "status": "non_normative_joint_actuator_family_review",
+  "core_main": "afe1a831b950a4e6560f0285a0103fc4eaa343b7",
+  "register_pin": "4c0276bf76c3487f5711972841ab09321f4474dc",
+  "families": [
+    {
+      "id": "joint.zero_offset",
+      "domain": "joint",
+      "units": {
+        "angular": "rad",
+        "linear": "m"
+      },
+      "range": "signed",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/kinematic_offsets_map/*/zero_point_offset_rad_float",
+          "role": "legacy_angular_correction"
+        }
+      ],
+      "register_refs": [
+        "joint.zero_offset",
+        "joint.linear_reference"
+      ],
+      "notes": "Additive offset only when a reviewed coordinate/reference convention exists; no implicit angular-to-linear conversion."
+    },
+    {
+      "id": "joint.mechanical_zero",
+      "domain": "joint",
+      "units": {
+        "angular": "rad",
+        "linear": "m"
+      },
+      "range": "signed",
+      "source_references": [],
+      "register_refs": [
+        "profile.jointzeroreference.mechanical_zero_rad"
+      ],
+      "notes": "Mechanical datum, not encoder register zero."
+    },
+    {
+      "id": "joint.kinematic_zero",
+      "domain": "joint",
+      "units": {
+        "angular": "rad",
+        "linear": "m"
+      },
+      "range": "signed",
+      "source_references": [],
+      "register_refs": [
+        "profile.jointzeroreference.kinematic_zero_rad"
+      ],
+      "notes": "Coordinate origin relative to nominal kinematics."
+    },
+    {
+      "id": "joint.initial_reference",
+      "domain": "joint",
+      "units": {
+        "angular": "rad",
+        "linear": "m"
+      },
+      "range": "signed",
+      "source_references": [],
+      "register_refs": [
+        "profile.jointzeroreference.initial_reference_rad"
+      ],
+      "notes": "Saved reference, not current position."
+    },
+    {
+      "id": "joint.safe_rest_reference",
+      "domain": "joint",
+      "units": {
+        "angular": "rad",
+        "linear": "m"
+      },
+      "range": "signed",
+      "source_references": [],
+      "register_refs": [
+        "profile.jointzeroreference.safe_rest_rad"
+      ],
+      "notes": "Declared reference only, not a safe trajectory or authority."
+    },
+    {
+      "id": "encoder.zero_native",
+      "domain": "encoder",
+      "units": {
+        "angular": "count",
+        "linear": "count"
+      },
+      "range": "integer_signed",
+      "source_references": [],
+      "register_refs": [
+        "profile.jointzeroreference.encoder_zero_rad",
+        "joint.encoder_native"
+      ],
+      "notes": "Native zero count cannot be reconstructed from legacy angle alone."
+    },
+    {
+      "id": "encoder.counts_per_unit",
+      "domain": "encoder",
+      "units": {
+        "angular": "count/rad",
+        "linear": "count/m"
+      },
+      "range": "positive",
+      "source_references": [],
+      "register_refs": [
+        "joint.encoder_native"
+      ],
+      "notes": "Exact native coordinate scale, no inferred resolution or turns."
+    },
+    {
+      "id": "encoder.direction",
+      "domain": "encoder",
+      "units": {
+        "angular": "1",
+        "linear": "1"
+      },
+      "range": "direction",
+      "source_references": [],
+      "register_refs": [
+        "joint.encoder_direction"
+      ],
+      "notes": "Sign relative to its explicitly declared sensed coordinate."
+    },
+    {
+      "id": "joint.backlash",
+      "domain": "joint",
+      "units": {
+        "angular": "rad",
+        "linear": "m"
+      },
+      "range": "nonnegative",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/kinematic_offsets_map/*/backlash_hysteresis_rad_float",
+          "role": "legacy_angular_magnitude"
+        },
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/joint_dynamics_map/*/friction_model/backlash_hysteresis_rad_float",
+          "role": "nominal_model"
+        },
+        {
+          "file": "spec/01_foundation/actuation_library.jsonc",
+          "pointer": "/component_catalog_map/*/performance_limits/backlash_arcmin_float",
+          "role": "catalog_not_measured"
+        }
+      ],
+      "register_refs": [
+        "joint.backlash"
+      ],
+      "notes": "Total lost motion magnitude, not signed offset or a complete hysteresis curve."
+    },
+    {
+      "id": "joint.hysteresis_width",
+      "domain": "joint",
+      "units": {
+        "angular": "rad",
+        "linear": "m"
+      },
+      "range": "nonnegative",
+      "source_references": [],
+      "register_refs": [
+        "joint.backlash"
+      ],
+      "notes": "Method-specific loop width; distinct from backlash unless validated."
+    },
+    {
+      "id": "joint.observed_range_lower",
+      "domain": "joint",
+      "units": {
+        "angular": "rad",
+        "linear": "m"
+      },
+      "range": "signed",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/joint_topology_map/*/limits_ideal/position_lower_rad_float",
+          "role": "nominal_limit_not_measurement"
+        }
+      ],
+      "register_refs": [
+        "joint.measured_limits"
+      ],
+      "notes": "Observed bound in stated conditions, never a hard stop, safe limit or motion instruction."
+    },
+    {
+      "id": "joint.observed_range_upper",
+      "domain": "joint",
+      "units": {
+        "angular": "rad",
+        "linear": "m"
+      },
+      "range": "signed",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/joint_topology_map/*/limits_ideal/position_upper_rad_float",
+          "role": "nominal_limit_not_measurement"
+        }
+      ],
+      "register_refs": [
+        "joint.measured_limits"
+      ],
+      "notes": "Observed bound in stated conditions, never a hard stop, safe limit or motion instruction."
+    },
+    {
+      "id": "transmission.output_per_input",
+      "domain": "transmission",
+      "units": {
+        "angular": null,
+        "linear": null
+      },
+      "range": "positive",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/actuators_topology_map/*/mechanical_reduction_ratio_float",
+          "role": "nominal_reduction_convention_unqualified"
+        },
+        {
+          "file": "spec/01_foundation/actuation_library.jsonc",
+          "pointer": "/component_catalog_map/*/mechanical_properties/gear_ratio_internal_float",
+          "role": "catalog_internal_ratio"
+        }
+      ],
+      "register_refs": [
+        "joint.transmission_ratio"
+      ],
+      "notes": "Positive magnitude of joint output per actuator input; explicit coordinate units; inverse of a reduction only when independently established."
+    },
+    {
+      "id": "transmission.direction",
+      "domain": "transmission",
+      "units": {
+        "angular": "1",
+        "linear": "1"
+      },
+      "range": "direction",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/actuators_topology_map/*/direction_polarity_int",
+          "role": "nominal_polarity"
+        }
+      ],
+      "register_refs": [
+        "joint.encoder_direction",
+        "joint.transmission_ratio"
+      ],
+      "notes": "Distinct from encoder direction; no sign inferred from negative vendor gear ratio."
+    },
+    {
+      "id": "transmission.efficiency",
+      "domain": "transmission",
+      "units": {
+        "angular": "1",
+        "linear": "1"
+      },
+      "range": "fraction",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/actuation_topology.jsonc",
+          "pointer": "/control_profiles_map/*/transmission_config/efficiency_factor_float",
+          "role": "nominal_profile"
+        },
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/actuator_model_dynamics_map/*/efficiency_model/nominal_efficiency_pct_float",
+          "role": "nominal_model"
+        }
+      ],
+      "register_refs": [],
+      "notes": "Method, direction, load and speed conditions required for interpretation."
+    },
+    {
+      "id": "dynamics.friction_factor",
+      "domain": "joint",
+      "units": {
+        "angular": "1",
+        "linear": "1"
+      },
+      "range": "positive",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/dynamics_correction_map/*/friction_scale_factor_float",
+          "role": "legacy_factor"
+        }
+      ],
+      "register_refs": [
+        "dynamics.friction_factor"
+      ],
+      "notes": "Legacy multiplier; target friction term/condition must be resolved separately; no blanket application."
+    },
+    {
+      "id": "dynamics.damping_factor",
+      "domain": "joint",
+      "units": {
+        "angular": "1",
+        "linear": "1"
+      },
+      "range": "positive",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/calibration.jsonc",
+          "pointer": "/dynamics_correction_map/*/damping_scale_factor_float",
+          "role": "legacy_factor"
+        }
+      ],
+      "register_refs": [
+        "dynamics.damping_factor"
+      ],
+      "notes": "Legacy multiplier; not controller gain."
+    },
+    {
+      "id": "dynamics.coulomb_friction",
+      "domain": "joint",
+      "units": {
+        "angular": "N*m",
+        "linear": "N"
+      },
+      "range": "nonnegative",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/joint_dynamics_map/*/friction_model/coulomb_friction_nm_float",
+          "role": "nominal_angular_model"
+        }
+      ],
+      "register_refs": [],
+      "notes": "Magnitude, not directional law."
+    },
+    {
+      "id": "dynamics.viscous_friction",
+      "domain": "joint",
+      "units": {
+        "angular": "N*m*s/rad",
+        "linear": "N*s/m"
+      },
+      "range": "nonnegative",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/joint_dynamics_map/*/friction_model/viscous_friction_nm_s_per_rad_float",
+          "role": "nominal_angular_model"
+        }
+      ],
+      "register_refs": [],
+      "notes": "Physical coefficient, not commanded gain."
+    },
+    {
+      "id": "dynamics.damping",
+      "domain": "joint",
+      "units": {
+        "angular": "N*m*s/rad",
+        "linear": "N*s/m"
+      },
+      "range": "nonnegative",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/joint_dynamics_map/*/compliance_model/joint_damping_nm_s_per_rad_float",
+          "role": "nominal_angular_model"
+        },
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pointer": "/joint_topology_map/*/dynamics_ideal/damping_nms_rad_float",
+          "role": "nominal_angular_model"
+        }
+      ],
+      "register_refs": [],
+      "notes": "Distinguish damping and friction model terms; no duplication/application."
+    },
+    {
+      "id": "dynamics.stiffness",
+      "domain": "joint",
+      "units": {
+        "angular": "N*m/rad",
+        "linear": "N/m"
+      },
+      "range": "positive",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/joint_dynamics_map/*/compliance_model/joint_stiffness_nm_rad_float",
+          "role": "nominal_angular_model"
+        }
+      ],
+      "register_refs": [
+        "joint.compliance"
+      ],
+      "notes": "Local measured tangent stiffness in stated conditions; not impedance command."
+    },
+    {
+      "id": "dynamics.compliance",
+      "domain": "joint",
+      "units": {
+        "angular": "rad/(N*m)",
+        "linear": "m/N"
+      },
+      "range": "nonnegative",
+      "source_references": [],
+      "register_refs": [
+        "joint.compliance"
+      ],
+      "notes": "No automatic reciprocal of stiffness; preserve measured basis and uncertainty."
+    },
+    {
+      "id": "dynamics.reflected_inertia",
+      "domain": "joint",
+      "units": {
+        "angular": "kg*m^2",
+        "linear": "kg"
+      },
+      "range": "nonnegative",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/joint_dynamics_map/*/inertia_model/reflected_inertia_kgm2_float",
+          "role": "nominal_angular_model"
+        }
+      ],
+      "register_refs": [],
+      "notes": "Effective inertia referred to selected coordinate; linear equivalent mass."
+    },
+    {
+      "id": "actuator.rotor_inertia",
+      "domain": "actuator",
+      "units": {
+        "angular": "kg*m^2",
+        "linear": "kg"
+      },
+      "range": "nonnegative",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/actuator_model_dynamics_map/*/rotor_dynamics/rotor_inertia_kgm2_float",
+          "role": "nominal_rotor_model"
+        },
+        {
+          "file": "spec/01_foundation/actuation_library.jsonc",
+          "pointer": "/component_catalog_map/*/mechanical_properties/rotor_inertia_kgm2_float",
+          "role": "catalog_nominal"
+        }
+      ],
+      "register_refs": [],
+      "notes": "Unit depends on actuator input coordinate kind; catalog may only represent rotary."
+    },
+    {
+      "id": "actuator.effort_constant",
+      "domain": "actuator",
+      "units": {
+        "angular": "N*m/A",
+        "linear": "N/A"
+      },
+      "range": "positive",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/actuator_model_dynamics_map/*/electrical_model/torque_constant_kt_nm_a_float",
+          "role": "nominal_rotary_model"
+        },
+        {
+          "file": "spec/01_foundation/actuation_library.jsonc",
+          "pointer": "/component_catalog_map/*/performance_limits/torque_constant_kt_nm_a_float",
+          "role": "catalog_nominal"
+        }
+      ],
+      "register_refs": [],
+      "notes": "Measured effort/current relation; not drive gain or torque permission."
+    },
+    {
+      "id": "actuator.phase_resistance",
+      "domain": "actuator",
+      "units": {
+        "angular": "ohm",
+        "linear": "ohm"
+      },
+      "range": "positive",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/actuator_model_dynamics_map/*/electrical_model/phase_resistance_ohm_float",
+          "role": "nominal_model"
+        },
+        {
+          "file": "spec/01_foundation/actuation_library.jsonc",
+          "pointer": "/component_catalog_map/*/electrical_specs/phase_resistance_ohm_float",
+          "role": "catalog_nominal"
+        }
+      ],
+      "register_refs": [],
+      "notes": "Method-specific electrical parameter; no electrical excitation from CAL."
+    },
+    {
+      "id": "actuator.phase_inductance",
+      "domain": "actuator",
+      "units": {
+        "angular": "H",
+        "linear": "H"
+      },
+      "range": "positive",
+      "source_references": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pointer": "/actuator_model_dynamics_map/*/electrical_model/phase_inductance_h_float",
+          "role": "nominal_model"
+        },
+        {
+          "file": "spec/01_foundation/actuation_library.jsonc",
+          "pointer": "/component_catalog_map/*/electrical_specs/phase_inductance_h_float",
+          "role": "catalog_nominal"
+        }
+      ],
+      "register_refs": [],
+      "notes": "Method-specific electrical parameter; no tuning or command."
+    }
+  ],
+  "related_non_metrology": [
+    {
+      "file": "spec/01_foundation/hal_mapping.jsonc",
+      "pointer": "/actuator_drivers_map/*/hardware_uid_str",
+      "role": "hardware_claim"
+    },
+    {
+      "file": "spec/01_foundation/hal_mapping.jsonc",
+      "pointer": "/actuator_drivers_map/*/firmware_ref_str",
+      "role": "firmware_reference"
+    },
+    {
+      "file": "spec/01_foundation/hal_mapping.jsonc",
+      "pointer": "/actuator_drivers_map/*/logical_actuator_ref_str",
+      "role": "logical_mapping"
+    },
+    {
+      "file": "spec/01_foundation/actuation_topology.jsonc",
+      "pointer": "/joint_actuator_mapping_map/*/target_joint_ref_str",
+      "role": "topology_mapping"
+    },
+    {
+      "file": "spec/01_foundation/actuation_dynamics.jsonc",
+      "pointer": "/joint_dynamics_map/*/target_joint_ref_str",
+      "role": "dynamic_mapping"
+    },
+    {
+      "file": "spec/01_foundation/actuation_topology.jsonc",
+      "pointer": "/joint_actuator_mapping_map/*/application_limits/torque_limit_peak_nm_float",
+      "role": "policy_not_calibration"
+    },
+    {
+      "file": "spec/01_foundation/actuation_dynamics.jsonc",
+      "pointer": "/joint_dynamics_map/*/joint_limits/soft_min_position_rad_float",
+      "role": "policy_not_calibration"
+    },
+    {
+      "file": "spec/01_foundation/actuation_dynamics.jsonc",
+      "pointer": "/joint_dynamics_map/*/joint_limits/soft_max_position_rad_float",
+      "role": "policy_not_calibration"
+    },
+    {
+      "file": "spec/01_foundation/firmware_mapping.jsonc",
+      "pointer": "/firmware_catalog_map/*/safety_invariants/max_allowed_torque_nm_float",
+      "role": "firmware_policy_not_calibration"
+    }
+  ]
+}
