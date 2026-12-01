@@ -208,6 +208,8 @@ class SessionReviewer:
                 if p["method"]=="independent_reference":
                     require(leaf and all(records[x]["payload"]["purpose"]=="validation" for x in leaf),
                             "INDEPENDENT_REFERENCE_REQUIRED")
+                    require(all(records[x]["payload"]["digest_interpretation"]=="raw_bytes_sha256_review" for x in leaf|est_leaves),
+                            "INDEPENDENT_REFERENCE_DIGEST_UNQUALIFIED")
                     old={records[x]["payload"]["content_sha256"] for x in est_leaves}
                     new={records[x]["payload"]["content_sha256"] for x in leaf}
                     require(not old&new,"VALIDATION_REUSES_ESTIMATION_BYTES")

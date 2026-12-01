@@ -13,11 +13,11 @@ from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry, Resource
 from session import met, decode, encode, require, sha, read, HERE, no_fetch, LIMIT, TOTAL, validate_value
 
-# The two reviewed implementations share the same historical schema ID but
-# distinguish the operator flag differently. Never infer a physical reference.
+# The two reviewed implementations share a schema ID but the later one
+# changes the operator flag semantics. This adapter admits only the exact
+# historical replay receipt profile for the older implementation.
 ESTIMATOR_PINS={
     "971c8c689942730b0a903c02fc2270d84a6c5ccb":"6f913f49b493daba11a66198bc2563326976660d",
-    "292d42aab5e04392b736693233811734bffb603e":"023c23be16e6630cbb7d141b6c310737375fc093",
 }
 FLAGS=("source_verified","historical_subject_verified","capture_dataset_verified","physical_scale_verified",
        "physical_sensor_order_verified","exposure_time_qualified","computational_replay_verified",
@@ -74,6 +74,13 @@ def estimate(raw):
     require(type(j["metrics"]["valid_pairs"]) is int and j["metrics"]["valid_pairs"]==len(pairs),"PAIR_COUNT_MISMATCH")
     require(j["status"] in ("CANDIDATE_GOOD_GEOMETRY_NOT_PHYSICALLY_CERTIFIED","REVIEW_REQUIRED"),"ESTIMATE_STATUS")
     fit(j)
+    # These are preserved raw fields, not guessed mixed-unit conversions.
+    for side in ("A","B"):
+        cam=j["camera_"+side]
+        for v in flatten(cam["P_rectify"],3,4):decimal(v)
+        roi=cam["roi"]
+        require(type(roi) is list and len(roi)==4 and all(type(x) is int and x>=0 for x in roi),"ROI_SHAPE")
+    for v in flatten(j["stereo"]["Q"],4,4):decimal(v)
     return j
 
 
