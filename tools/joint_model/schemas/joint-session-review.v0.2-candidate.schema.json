@@ -231,7 +231,9 @@
             "enum": [
               "withheld_for_review",
               "not_supplied",
-              "recomputed_candidate"
+              "recomputed_candidate",
+              "not_terminal_candidate",
+              "source_unresolved"
             ]
           },
           "correction_result_sha256": {
