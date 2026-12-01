@@ -18,7 +18,7 @@ import review as b
 R=b.BindingReviewer(identity=IDENTITY,evol=EVOL,history=HISTORY,ri=RI)
 # Actual A03/A04/A06 synthetic fixture; use its source-owned reader and report.
 sys.path.insert(0,str(RI/"tests_temporal"))
-from test_temporal_review import TemporalTests as OwnerFixture
+import test_temporal_review as owner_fixture
 
 H=lambda v:"sha256:"+v*64
 cp=copy.deepcopy
@@ -97,7 +97,7 @@ def import_anchor(ht):
 
 class Tests(unittest.TestCase):
     def setUp(self):
-        f=OwnerFixture(methodName="test_original_receipt_preserved")
+        f=owner_fixture.TemporalTests(methodName="test_original_receipt_preserved")
         f.setUp();self.addCleanup(f.doCleanups);self.f=f
         self.view=f.view()
         self.report=f.assess(self.view,publisher_clock=f.claim)
