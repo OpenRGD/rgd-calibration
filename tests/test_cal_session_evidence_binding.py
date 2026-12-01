@@ -109,7 +109,8 @@ class Tests(unittest.TestCase):
         self.identity=association(self.rev)
 
     def inputs(self,*,domain="ri_payload_raw",access="default",temporal="default",
-               assoc=False,context=True,origin="physical_sensor",legacy=False,ht=None,anchor=None,
+               assoc=False,context=True,origin="unknown",legacy=False,ht=None,anchor=None,
+               boot_label=None,clock_label=None,
                extra_evidence=(),body_packet=True,with_ri=True,authority_ref=None):
         v=self.view if access=="default" else access
         tr=self.temporal if temporal=="default" else temporal
@@ -140,8 +141,8 @@ class Tests(unittest.TestCase):
         ep={"source_ref":chosen["ref"],"content_sha256":chosen["raw_sha256"],
             "digest_interpretation":"legacy_unqualified" if legacy else "raw_bytes_sha256_review",
             "origin":origin,"purpose":"estimation","source_time_ref":None if ht is None else art("historical-time",raw(ht)),
-            "clock_domain_ref":self.ref["time"]["clock_domain_id"] if with_ri else None,
-            "boot_ref":self.ref["time"]["boot_id"] if with_ri else None}
+            "clock_domain_ref":(clock_label or self.ref["time"]["clock_domain_id"]) if with_ri else None,
+            "boot_ref":(boot_label or self.ref["time"]["boot_id"]) if with_ri else None}
         add("evidence",ep)
         for ref,digest in extra_evidence:
             p=cp(ep);p.update(source_ref=ref,content_sha256=digest,source_time_ref=None);add("evidence",p)
@@ -174,6 +175,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(out["historical_body"]["status"],"exact_declared_revision_match")
         self.assertEqual(out["identity"]["association_status"],"exact_references_match_unverified")
         self.assertEqual(out["evidence"]["status"],"exact_payload_match")
+        self.assertEqual(out["evidence"]["origin_status"],"unknown")
         self.assertEqual(out["evidence"]["subject_status"],"declared_labels_match_unverified")
         self.assertEqual(out["time"]["receipt"]["received_monotonic_ns_dec"],"3900000000")
         self.assertEqual(out["time"]["receipt_age_state_claim"],"RECENT_RECEIPT")
@@ -248,6 +250,18 @@ class Tests(unittest.TestCase):
 
     def test_origin_mismatch(self):
         with self.assertRaisesRegex(ValueError,"RI_ORIGIN_CLAIM_MISMATCH"):self.call(self.inputs(origin="simulation"))
+
+    def test_unknown_origin_never_promoted_to_physical(self):
+        with self.assertRaisesRegex(ValueError,"RI_ORIGIN_CLAIM_MISMATCH"):
+            self.call(self.inputs(origin="physical_sensor"))
+
+    def test_changed_boot_not_bound(self):
+        with self.assertRaisesRegex(ValueError,"RI_BOOT_LABEL_MISMATCH"):
+            self.call(self.inputs(boot_label="other-boot"))
+
+    def test_foreign_clock_label_not_bound(self):
+        with self.assertRaisesRegex(ValueError,"RI_CLOCK_LABEL_MISMATCH"):
+            self.call(self.inputs(clock_label="other-clock"))
 
     def test_legacy_digest_no_reinterpretation(self):
         out=self.call(self.inputs(legacy=True))
