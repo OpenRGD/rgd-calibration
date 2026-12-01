@@ -1,0 +1,571 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:session-evidence-binding-result:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_raw_sha256",
+    "session_raw_sha256",
+    "event_raw_sha256",
+    "evidence_event",
+    "session_review_sha256",
+    "session_phase",
+    "owner_pins",
+    "historical_body",
+    "identity",
+    "evidence",
+    "time",
+    "review_status",
+    "reasons",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.session-evidence-binding-result.v0.1-candidate"
+    },
+    "request_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "session_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "event_raw_sha256": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+      },
+      "minItems": 1,
+      "maxItems": 512
+    },
+    "evidence_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "raw_sha256"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "session_review_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "session_phase": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "owner_pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "identity_inventory",
+        "evol",
+        "history",
+        "ri",
+        "core_ri",
+        "periph",
+        "chronograf"
+      ],
+      "properties": {
+        "identity": {
+          "const": "4286f632120d94d8f042737fcf5ce92e55adaeb4"
+        },
+        "identity_inventory": {
+          "const": "e20d9c4a7c82fabef9b6f745de000be8292c5d39"
+        },
+        "evol": {
+          "const": "35fc0703c55416ed4e67d2ac7bfdc95d9d45a60c"
+        },
+        "history": {
+          "const": "e793d29ea51b95635ed052e55feb88a56853bf34"
+        },
+        "ri": {
+          "const": "bb8a48037bd309d739b66ca36132bb2e6b288b38"
+        },
+        "core_ri": {
+          "const": "b1b52a0989060b1c6d3ef6f8f7445f5cc4f308bf"
+        },
+        "periph": {
+          "const": "a17c841a21755aa3c72fc8a4d3137937b52137c8"
+        },
+        "chronograf": {
+          "const": "80dc9cc3dd0cf16a94a0c6b08ce4c8c5a37ae6b5"
+        }
+      }
+    },
+    "historical_body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "raw_sha256",
+        "enrollment_claim_present"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_supplied",
+            "withheld_for_review",
+            "exact_declared_revision_match"
+          ]
+        },
+        "raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enrollment_claim_present": {
+          "type": "boolean"
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operator_status",
+        "association_status",
+        "association_raw_sha256",
+        "life_raw_sha256",
+        "binding_raw_sha256"
+      ],
+      "properties": {
+        "operator_status": {
+          "enum": [
+            "claim_only",
+            "authority_reference_unresolved"
+          ]
+        },
+        "association_status": {
+          "enum": [
+            "not_supplied",
+            "withheld_for_review",
+            "exact_references_match_unverified"
+          ]
+        },
+        "association_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "life_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "binding_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "local_ri_status",
+        "reference_raw_sha256",
+        "payload_raw_sha256",
+        "subject_status",
+        "origin_status",
+        "related_hold_report_sha256"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_supplied_or_not_admitted",
+            "withheld_for_review",
+            "legacy_domain_unqualified",
+            "exact_reference_match",
+            "exact_payload_match",
+            "payload_not_admitted"
+          ]
+        },
+        "local_ri_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "REFERENCE_ONLY",
+                "PAYLOAD_RESOLVED"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "payload_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subject_status": {
+          "enum": [
+            "not_assessed",
+            "metadata_subject_unresolved",
+            "declared_labels_match_unverified",
+            "body_scope_unresolved"
+          ]
+        },
+        "origin_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "unknown",
+                "source_claimed_physical",
+                "source_declared_simulated"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "related_hold_report_sha256": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      }
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ri_temporal_status",
+        "ri_temporal_raw_sha256",
+        "receipt",
+        "receipt_age_state_claim",
+        "historical_assertion_status",
+        "historical_assertion_raw_sha256",
+        "import_anchor_status",
+        "import_anchor_raw_sha256",
+        "source_measurement_time",
+        "source_time_uncertainty_ns",
+        "qualified_chronograf_anchor_ref",
+        "qualification_status",
+        "freshness",
+        "live_eligibility"
+      ],
+      "properties": {
+        "ri_temporal_status": {
+          "enum": [
+            "not_supplied",
+            "withheld_for_review",
+            "original_receipt_labels_match_only"
+          ]
+        },
+        "ri_temporal_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "clock_domain_id",
+                "boot_id",
+                "received_monotonic_ns_dec",
+                "received_unix_estimate_ns_dec",
+                "host_wall_pair_span_ns_dec",
+                "receive_timestamp_method"
+              ],
+              "properties": {
+                "clock_domain_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "boot_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "received_monotonic_ns_dec": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,19})(?![\\s\\S])"
+                },
+                "received_unix_estimate_ns_dec": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,19})(?![\\s\\S])"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "host_wall_pair_span_ns_dec": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,19})(?![\\s\\S])"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "receive_timestamp_method": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receipt_age_state_claim": {
+          "anyOf": [
+            {
+              "enum": [
+                "UNKNOWN",
+                "STALE_RECEIPT",
+                "RECENT_RECEIPT"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "historical_assertion_status": {
+          "enum": [
+            "not_supplied",
+            "withheld_for_review",
+            "unqualified_claim_linked"
+          ]
+        },
+        "historical_assertion_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "import_anchor_status": {
+          "enum": [
+            "not_supplied",
+            "withheld_for_review",
+            "unverified_import_reference_only"
+          ]
+        },
+        "import_anchor_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_measurement_time": {
+          "type": "null"
+        },
+        "source_time_uncertainty_ns": {
+          "type": "null"
+        },
+        "qualified_chronograf_anchor_ref": {
+          "type": "null"
+        },
+        "qualification_status": {
+          "const": "OWNER_QUALIFICATION_UNAVAILABLE"
+        },
+        "freshness": {
+          "const": "UNKNOWN"
+        },
+        "live_eligibility": {
+          "const": "NOT_ELIGIBLE_STORED_REVIEW"
+        }
+      }
+    },
+    "review_status": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grants_authority",
+        "operator_authenticated",
+        "source_verified",
+        "historical_subject_verified",
+        "physical_identity_verified",
+        "binding_verified",
+        "current_head_verified",
+        "current_access_verified",
+        "evidence_origin_verified",
+        "availability_verified",
+        "time_qualified",
+        "applicability_verified",
+        "metrology_certified",
+        "profile_committed",
+        "history_committed",
+        "live_delivery",
+        "decision_eligible",
+        "actuation_enabled"
+      ],
+      "properties": {
+        "grants_authority": {
+          "const": false
+        },
+        "operator_authenticated": {
+          "const": false
+        },
+        "source_verified": {
+          "const": false
+        },
+        "historical_subject_verified": {
+          "const": false
+        },
+        "physical_identity_verified": {
+          "const": false
+        },
+        "binding_verified": {
+          "const": false
+        },
+        "current_head_verified": {
+          "const": false
+        },
+        "current_access_verified": {
+          "const": false
+        },
+        "evidence_origin_verified": {
+          "const": false
+        },
+        "availability_verified": {
+          "const": false
+        },
+        "time_qualified": {
+          "const": false
+        },
+        "applicability_verified": {
+          "const": false
+        },
+        "metrology_certified": {
+          "const": false
+        },
+        "profile_committed": {
+          "const": false
+        },
+        "history_committed": {
+          "const": false
+        },
+        "live_delivery": {
+          "const": false
+        },
+        "decision_eligible": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        }
+      }
+    }
+  }
+}
