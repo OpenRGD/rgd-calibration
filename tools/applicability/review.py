@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 PINS = {
     "cal":"292d42aab5e04392b736693233811734bffb603e",
-    "evol":"60ef1e97e4572e9f0b56bcd3a269063eae05352f",
+    "evol":"50f94d2450cc5903c25a00a6ab41c4da050d20bd",
     "core":"06fd57f37b7dd810734873608e694e105258e0e0",
     "history":"e793d29ea51b95635ed052e55feb88a56853bf34",
 }
@@ -124,7 +124,12 @@ class Reviewer:
         self.core=exact_checkout(core,PINS["core"])
         self.history=exact_checkout(history,PINS["history"])
         self.binary=Path(binary).resolve(strict=True)
-        require(self.binary.is_file(),"CAL_BINARY_REQUIRED")
+        require(self.binary.is_file() and self.binary.stat().st_size<=256*1024*1024,"CAL_BINARY_REQUIRED")
+        h=hashlib.sha256()
+        with self.binary.open("rb") as stream:
+            for block in iter(lambda:stream.read(1024*1024),b""):
+                h.update(block)
+        self.binary_sha256="sha256:"+h.hexdigest()
         evdir=self.evol/"contracts/evolution/v0.2.0"
         if str(evdir) not in sys.path:
             sys.path.insert(0,str(evdir))
@@ -204,14 +209,19 @@ class Reviewer:
             require(pair in keys and v["record_id"] not in ids,"AVAILABILITY_REF_OR_ID_MISMATCH")
             ids.add(v["record_id"])
             reports.setdefault(pair,[]).append((v["reported_state"],sha(raw)))
+        held_by_digest={}
+        hold_states={"WITHHELD","MISSING","REDACTED","ERASED"}
+        for (_,digest), records in reports.items():
+            held_by_digest.setdefault(digest,set()).update(h for state,h in records if state in hold_states)
         result=[]
         for key,x in sorted(rows.items()):
             e=by_id[key]
             reports_for=reports.get((x["source_ref"],x["content_sha256"]),[]) if x["digest_interpretation"]=="raw_bytes_sha256_review" else []
             states=sorted({v for v,_ in reports_for})
+            alias_holds=sorted(held_by_digest.get(x["content_sha256"],set()) - {h for _,h in reports_for})
             if x["digest_interpretation"]=="legacy_unqualified":
                 status="unqualified_digest"
-            elif set(states)&{"WITHHELD","MISSING","REDACTED","ERASED"}:
+            elif set(states)&hold_states or alias_holds:
                 status="withheld_for_review"
             elif key not in packets:
                 status="not_supplied"
@@ -220,7 +230,8 @@ class Reviewer:
             result.append({"evidence_id":key,"origin":e["origin"],"content_sha256":e["content_sha256"],
                            "source_ref":x["source_ref"],"digest_interpretation":x["digest_interpretation"],
                            "local_byte_status":status,"availability_report_sha256":sorted(h for _,h in reports_for),
-                           "reported_states":states,"availability_conflict":len(states)>1})
+                           "reported_states":states,"availability_conflict":len(states)>1,
+                           "related_hold_report_sha256":alias_holds})
         return result
 
     def review(self,request_raw,profile_raw,before_raw,*,after_raw=None,mutation_raw=None,
@@ -375,6 +386,9 @@ class Reviewer:
              "calibrated_context":a,"review_context":b,
              "before_record_raw_sha256":sha(before_raw),"review_record_raw_sha256":None if after_raw is None else sha(after_raw),
              "mutation_record_raw_sha256":None if mutation_raw is None else sha(mutation_raw),
+             "conformance_profile_raw_sha256":None if conformance_raw is None else sha(conformance_raw),
+             "passive_report_raw_sha256":None if passive_raw is None else sha(passive_raw),
+             "owner_source_pins":dict(PINS),"cal_binary_sha256":self.binary_sha256,
              "impact":impact,"evidence":evidence,"comparison":comparison,
              "previous_review_raw_sha256":None if previous_raw is None else sha(previous_raw),
              "context_status":context_status,"recommendation":recommendation,"review_status":"REVIEW_REQUIRED",

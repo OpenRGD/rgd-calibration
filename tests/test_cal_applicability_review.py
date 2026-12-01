@@ -176,6 +176,9 @@ class ApplicabilityTests(unittest.TestCase):
         out=self.impact(event,after)
         self.assertEqual(out["impact"]["status"],"candidate_impact_recomputed")
         self.assertEqual(out["impact"]["selected_target_status"],"DIRECT_REVIEW")
+        self.assertEqual(out["conformance_profile_raw_sha256"],sha(self.f.policy))
+        self.assertEqual(out["passive_report_raw_sha256"],sha(self.passive))
+        self.assertEqual(out["cal_binary_sha256"],R.binary_sha256)
         self.assertEqual(out["recommendation"],"revalidation_review_required")
 
     def test_unreached_not_unaffected(self):
@@ -228,6 +231,12 @@ class ApplicabilityTests(unittest.TestCase):
         self.assertEqual(out["impact"]["status"],"cross_root_review_required")
         self.assertIn("CROSS_ROOT_NO_PROFILE_TRANSFER",out["reasons"])
 
+    def test_cross_instance_is_not_transfer(self):
+        after=cp(self.before);after["record_id"]="unrelated-body";after["instance_scope"]["instance_ref"]="other-instance";seal(after)
+        out=self.call(request(self.before,after),after=after)
+        self.assertIn("CROSS_INSTANCE_NO_PROFILE_TRANSFER",out["reasons"])
+        self.assertEqual(out["recommendation"],"revalidation_review_required")
+
     def test_same_record_id_different_digest_rejected(self):
         after=cp(self.before);after["visual_manifest_sha256"]="sha256:"+"1"*64;seal(after)
         with self.assertRaisesRegex(ValueError,"AS_BUILT_RECORD_ID_CONFLICT"):
@@ -278,6 +287,23 @@ class ApplicabilityTests(unittest.TestCase):
         d=cp(self.same["evidence_scope"]);d[0]["content_sha256"]=sha(content)
         e=R.evidence_review(p,d,{"synthetic_claim"},{"synthetic_claim":content},())[0]
         self.assertEqual(e["local_byte_status"],"raw_bytes_match")
+
+    def test_digest_alias_cannot_bypass_withheld_report(self):
+        # Synthetic helper input only, not a sealed profile, not real evidence.
+        content=b"synthetic bytes withheld under another reference"
+        p=cp(PROFILE);first=p["evidence"][0];first["content_sha256"]=sha(content)
+        other=cp(first);other.update(id="other-evidence",source_ref="fixture-alias")
+        p["evidence"].append(other)
+        d=[{"evidence_id":e["id"],"source_ref":e["source_ref"],"content_sha256":e["content_sha256"],
+            "digest_interpretation":"raw_bytes_sha256_review"} for e in p["evidence"]]
+        hold=encode(availability("WITHHELD",evidence=first))
+        supplied={e["id"]:content for e in p["evidence"]}
+        output=R.evidence_review(p,d,set(supplied),supplied,[hold])
+        by_id={e["evidence_id"]:e for e in output}
+        self.assertEqual(by_id["other-evidence"]["local_byte_status"],"withheld_for_review")
+        self.assertEqual(by_id["other-evidence"]["reported_states"],[])
+        self.assertEqual(by_id["other-evidence"]["related_hold_report_sha256"],[sha(hold)])
+        self.assertEqual(by_id["synthetic_claim"]["local_byte_status"],"withheld_for_review")
 
     def test_previous_review_and_withdrawal(self):
         previous=encode(self.call())

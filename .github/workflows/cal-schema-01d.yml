@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: OpenRGD/openrgd
-          ref: 60ef1e97e4572e9f0b56bcd3a269063eae05352f
+          ref: 50f94d2450cc5903c25a00a6ab41c4da050d20bd
           path: _schema01d/evol
           persist-credentials: false
       - uses: actions/checkout@v4

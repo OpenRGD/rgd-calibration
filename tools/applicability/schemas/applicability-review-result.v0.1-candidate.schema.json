@@ -30,7 +30,11 @@
     "measurement_kind",
     "reviewer_claim_ref",
     "review_time_ref",
-    "intent"
+    "intent",
+    "conformance_profile_raw_sha256",
+    "passive_report_raw_sha256",
+    "cal_binary_sha256",
+    "owner_source_pins"
   ],
   "properties": {
     "schema_version": {
@@ -211,7 +215,8 @@
           "reported_states",
           "availability_conflict",
           "source_ref",
-          "digest_interpretation"
+          "digest_interpretation",
+          "related_hold_report_sha256"
         ],
         "properties": {
           "evidence_id": {
@@ -277,6 +282,15 @@
               "legacy_unqualified",
               "raw_bytes_sha256_review"
             ]
+          },
+          "related_hold_report_sha256": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "minItems": 0,
+            "maxItems": 128
           }
         }
       },
@@ -460,6 +474,56 @@
         "withdrawal_review",
         "historical_only"
       ]
+    },
+    "conformance_profile_raw_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "passive_report_raw_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cal_binary_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "owner_source_pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cal",
+        "evol",
+        "core",
+        "history"
+      ],
+      "properties": {
+        "cal": {
+          "const": "292d42aab5e04392b736693233811734bffb603e"
+        },
+        "evol": {
+          "const": "50f94d2450cc5903c25a00a6ab41c4da050d20bd"
+        },
+        "core": {
+          "const": "06fd57f37b7dd810734873608e694e105258e0e0"
+        },
+        "history": {
+          "const": "e793d29ea51b95635ed052e55feb88a56853bf34"
+        }
+      }
     }
   },
   "$defs": {
