@@ -1,0 +1,448 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/schemas/cal/applicability-review/0.1-candidate",
+  "title": "CAL immutable scope-bound applicability review request (non-normative)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "selection",
+    "calibrated_context",
+    "review_context",
+    "mutation_assertion",
+    "conformance_profile",
+    "evidence_scope",
+    "previous_review",
+    "comparison_request",
+    "reviewer_claim_ref",
+    "review_time_ref",
+    "intent",
+    "grants_authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.applicability-review.v0.1-candidate"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact",
+        "profile_id",
+        "local_seal_sha256",
+        "legacy_model_sha256"
+      ],
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "profile_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "local_seal_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "legacy_model_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family_id",
+        "joint_ref",
+        "parameter_ref",
+        "measurement_index",
+        "correction_index"
+      ],
+      "properties": {
+        "family_id": {
+          "enum": [
+            "joint.zero_offset",
+            "joint.backlash",
+            "dynamics.friction_factor",
+            "dynamics.damping_factor"
+          ]
+        },
+        "joint_ref": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,128}(?![\\s\\S])"
+        },
+        "parameter_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "measurement_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4095
+        },
+        "correction_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4095
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "calibrated_context": {
+      "$ref": "#/$defs/Context"
+    },
+    "review_context": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Context"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mutation_assertion": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EvolRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "conformance_profile": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence_scope": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EvidenceDeclaration"
+      },
+      "minItems": 1,
+      "maxItems": 128
+    },
+    "previous_review": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comparison_request": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reviewer_claim_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "review_time_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "intent": {
+      "enum": [
+        "review_only",
+        "consider_scoped_reuse",
+        "request_revalidation",
+        "withdrawal_review",
+        "historical_only"
+      ]
+    },
+    "grants_authority": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "ArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "raw_sha256"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "EvolRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "record_digest",
+        "digest_profile"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "digest_profile": {
+          "const": "EVOL_V02_PYTHON_SORTED_JSON_SHA256"
+        }
+      }
+    },
+    "InstanceScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace_ref",
+        "instance_ref"
+      ],
+      "properties": {
+        "namespace_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "instance_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        }
+      }
+    },
+    "EvolArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "sha256"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "ComponentClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace_ref",
+        "instance_ref",
+        "assurance"
+      ],
+      "properties": {
+        "namespace_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "instance_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "assurance": {
+          "enum": [
+            "LOCAL_PROVISIONAL",
+            "EXTERNAL_REFERENCE_UNVERIFIED"
+          ]
+        }
+      }
+    },
+    "HardwareClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component_ref",
+        "hardware_uid",
+        "firmware_fingerprint"
+      ],
+      "properties": {
+        "component_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "hardware_uid": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "firmware_fingerprint": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_root",
+        "source_digest_profile",
+        "as_built",
+        "instance_scope",
+        "physical_enrollment_claim",
+        "slot_id",
+        "component_instance_claim",
+        "hardware_claim",
+        "conditions_ref"
+      ],
+      "properties": {
+        "source_root": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "source_digest_profile": {
+          "const": "OPENRGD_SOURCE_TREE_SHA256_V1"
+        },
+        "as_built": {
+          "$ref": "#/$defs/EvolRef"
+        },
+        "instance_scope": {
+          "$ref": "#/$defs/InstanceScope"
+        },
+        "physical_enrollment_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvolArtifact"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "component_instance_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ComponentClaim"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hardware_claim": {
+          "$ref": "#/$defs/HardwareClaim"
+        },
+        "conditions_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "EvidenceDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source_ref",
+        "content_sha256",
+        "digest_interpretation"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "digest_interpretation": {
+          "enum": [
+            "legacy_unqualified",
+            "raw_bytes_sha256_review"
+          ]
+        }
+      }
+    }
+  }
+}

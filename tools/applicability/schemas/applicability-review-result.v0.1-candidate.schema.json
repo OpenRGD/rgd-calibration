@@ -1,0 +1,786 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/schemas/cal/applicability-review-result/0.1-candidate",
+  "title": "CAL applicability diagnostic (no accepted disposition)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_raw_sha256",
+    "profile_raw_sha256",
+    "profile_id",
+    "profile_local_seal_sha256",
+    "historical_profile_state",
+    "local_profile_validation",
+    "selection",
+    "calibrated_context",
+    "review_context",
+    "before_record_raw_sha256",
+    "review_record_raw_sha256",
+    "mutation_record_raw_sha256",
+    "impact",
+    "evidence",
+    "comparison",
+    "previous_review_raw_sha256",
+    "context_status",
+    "recommendation",
+    "review_status",
+    "reasons",
+    "authority",
+    "measurement_kind",
+    "reviewer_claim_ref",
+    "review_time_ref",
+    "intent",
+    "conformance_profile_raw_sha256",
+    "passive_report_raw_sha256",
+    "cal_binary_sha256",
+    "owner_source_pins"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.applicability-review-result.v0.1-candidate"
+    },
+    "request_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "profile_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "profile_local_seal_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "historical_profile_state": {
+      "enum": [
+        "uncalibrated",
+        "calibration_required",
+        "in_progress",
+        "validated",
+        "degraded",
+        "expired",
+        "invalid"
+      ]
+    },
+    "local_profile_validation": {
+      "const": "actual_cal_verify_pass"
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family_id",
+        "joint_ref",
+        "parameter_ref",
+        "measurement_index",
+        "correction_index"
+      ],
+      "properties": {
+        "family_id": {
+          "enum": [
+            "joint.zero_offset",
+            "joint.backlash",
+            "dynamics.friction_factor",
+            "dynamics.damping_factor"
+          ]
+        },
+        "joint_ref": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,128}(?![\\s\\S])"
+        },
+        "parameter_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "measurement_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4095
+        },
+        "correction_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4095
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "calibrated_context": {
+      "$ref": "#/$defs/Context"
+    },
+    "review_context": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Context"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "before_record_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "review_record_raw_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mutation_record_raw_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "assessment_sha256",
+        "selected_target_status",
+        "scope_gap_count"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_requested",
+            "unresolved",
+            "cross_root_review_required",
+            "candidate_impact_recomputed"
+          ]
+        },
+        "assessment_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selected_target_status": {
+          "enum": [
+            "not_assessed",
+            "DIRECT_REVIEW",
+            "DEPENDENCY_REVIEW",
+            "APPLICABILITY_REVIEW",
+            "DEPENDENCY_UNKNOWN"
+          ]
+        },
+        "scope_gap_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "origin",
+          "content_sha256",
+          "local_byte_status",
+          "availability_report_sha256",
+          "reported_states",
+          "availability_conflict",
+          "source_ref",
+          "digest_interpretation",
+          "related_hold_report_sha256"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "origin": {
+            "enum": [
+              "physical_sensor",
+              "human_measurement",
+              "simulation",
+              "nominal_model",
+              "derived"
+            ]
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+          },
+          "local_byte_status": {
+            "enum": [
+              "unqualified_digest",
+              "not_supplied",
+              "withheld_for_review",
+              "raw_bytes_match",
+              "raw_bytes_mismatch"
+            ]
+          },
+          "availability_report_sha256": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "minItems": 0,
+            "maxItems": 128
+          },
+          "reported_states": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "AVAILABLE",
+                "WITHHELD",
+                "MISSING",
+                "REDACTED",
+                "ERASED"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 5
+          },
+          "availability_conflict": {
+            "type": "boolean"
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "digest_interpretation": {
+            "enum": [
+              "legacy_unqualified",
+              "raw_bytes_sha256_review"
+            ]
+          },
+          "related_hold_report_sha256": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "minItems": 0,
+            "maxItems": 128
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 128
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_raw_sha256",
+        "result_raw_sha256",
+        "status"
+      ],
+      "properties": {
+        "request_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "not_supplied",
+            "recomputed_diagnostic",
+            "context_mismatch"
+          ]
+        }
+      }
+    },
+    "previous_review_raw_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "context_status": {
+      "enum": [
+        "same_declared_context",
+        "changed_declared_context",
+        "unresolved_context"
+      ]
+    },
+    "recommendation": {
+      "enum": [
+        "historical_only",
+        "withdrawal_review_required",
+        "revalidation_review_required",
+        "scope_reuse_review_required",
+        "review_required"
+      ]
+    },
+    "review_status": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "minItems": 1,
+      "maxItems": 128
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grants_authority",
+        "source_verified",
+        "historical_subject_verified",
+        "physical_identity_verified",
+        "current_head_verified",
+        "evidence_origin_verified",
+        "availability_verified",
+        "time_qualified",
+        "reviewer_authenticated",
+        "applicability_verified",
+        "calibration_preserved",
+        "calibration_invalidated",
+        "profile_changed",
+        "history_committed",
+        "actuation_enabled"
+      ],
+      "properties": {
+        "grants_authority": {
+          "const": false
+        },
+        "source_verified": {
+          "const": false
+        },
+        "historical_subject_verified": {
+          "const": false
+        },
+        "physical_identity_verified": {
+          "const": false
+        },
+        "current_head_verified": {
+          "const": false
+        },
+        "evidence_origin_verified": {
+          "const": false
+        },
+        "availability_verified": {
+          "const": false
+        },
+        "time_qualified": {
+          "const": false
+        },
+        "reviewer_authenticated": {
+          "const": false
+        },
+        "applicability_verified": {
+          "const": false
+        },
+        "calibration_preserved": {
+          "const": false
+        },
+        "calibration_invalidated": {
+          "const": false
+        },
+        "profile_changed": {
+          "const": false
+        },
+        "history_committed": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        }
+      }
+    },
+    "measurement_kind": {
+      "enum": [
+        "observed",
+        "estimated"
+      ]
+    },
+    "reviewer_claim_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "review_time_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "intent": {
+      "enum": [
+        "review_only",
+        "consider_scoped_reuse",
+        "request_revalidation",
+        "withdrawal_review",
+        "historical_only"
+      ]
+    },
+    "conformance_profile_raw_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "passive_report_raw_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cal_binary_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "owner_source_pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cal",
+        "evol",
+        "core",
+        "history"
+      ],
+      "properties": {
+        "cal": {
+          "const": "292d42aab5e04392b736693233811734bffb603e"
+        },
+        "evol": {
+          "const": "50f94d2450cc5903c25a00a6ab41c4da050d20bd"
+        },
+        "core": {
+          "const": "06fd57f37b7dd810734873608e694e105258e0e0"
+        },
+        "history": {
+          "const": "e793d29ea51b95635ed052e55feb88a56853bf34"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "raw_sha256"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "EvolRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "record_digest",
+        "digest_profile"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "digest_profile": {
+          "const": "EVOL_V02_PYTHON_SORTED_JSON_SHA256"
+        }
+      }
+    },
+    "InstanceScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace_ref",
+        "instance_ref"
+      ],
+      "properties": {
+        "namespace_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "instance_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        }
+      }
+    },
+    "EvolArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "sha256"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "ComponentClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace_ref",
+        "instance_ref",
+        "assurance"
+      ],
+      "properties": {
+        "namespace_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "instance_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "assurance": {
+          "enum": [
+            "LOCAL_PROVISIONAL",
+            "EXTERNAL_REFERENCE_UNVERIFIED"
+          ]
+        }
+      }
+    },
+    "HardwareClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component_ref",
+        "hardware_uid",
+        "firmware_fingerprint"
+      ],
+      "properties": {
+        "component_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "hardware_uid": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "firmware_fingerprint": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_root",
+        "source_digest_profile",
+        "as_built",
+        "instance_scope",
+        "physical_enrollment_claim",
+        "slot_id",
+        "component_instance_claim",
+        "hardware_claim",
+        "conditions_ref"
+      ],
+      "properties": {
+        "source_root": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "source_digest_profile": {
+          "const": "OPENRGD_SOURCE_TREE_SHA256_V1"
+        },
+        "as_built": {
+          "$ref": "#/$defs/EvolRef"
+        },
+        "instance_scope": {
+          "$ref": "#/$defs/InstanceScope"
+        },
+        "physical_enrollment_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvolArtifact"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "component_instance_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ComponentClaim"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hardware_claim": {
+          "$ref": "#/$defs/HardwareClaim"
+        },
+        "conditions_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "EvidenceDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source_ref",
+        "content_sha256",
+        "digest_interpretation"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "digest_interpretation": {
+          "enum": [
+            "legacy_unqualified",
+            "raw_bytes_sha256_review"
+          ]
+        }
+      }
+    }
+  }
+}

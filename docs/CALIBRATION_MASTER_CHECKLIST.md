@@ -184,8 +184,10 @@ A merged candidate **does not** turn RI's independent [Draft PR #4](https://gith
 
 - [x] 01A: [Parameter register and exact source coverage](CAL_SCHEMA_01A_PARAMETER_RECONCILIATION.md), #18 merged after 17/17 CI; no normative change.
 - [x] 01B: [Instance architecture and change routing](CAL_SCHEMA_01B_INSTANCE_ARCHITECTURE.md), #19 merged after 17/17 CI; normative packaging/owner approvals remain open.
-- [ ] 01C: Review [typed metrology/scoped comparison candidate](CAL_SCHEMA_01C_TYPED_METROLOGY.md) and exact CI; no operational adoption.
-- [ ] 01D: Agree lifecycle, evidence, applicability and owner interoperability with CAL-0.3A, Core, EVOL, RI and time/identity owners.
+- [x] 01C: [Typed metrology/scoped comparison](CAL_SCHEMA_01C_TYPED_METROLOGY.md), #20 merged after 17/17 CI; no operational adoption.
+- [ ] 01D.1: [Scoped historical profile/evidence applicability candidate and owner exchange](CAL_SCHEMA_01D_APPLICABILITY.md); CI and owner review.
+- [ ] 01D.2: Typed estimates, session lifecycle and historical evidence reconciliation.
+- [ ] 01D.3: Authenticated applicability, accepted identity/AsBuilt/head, RI/time evidence, owner policy, durable lifecycle and cross-model review.
 - [ ] 01E–01H: Extend reviewed families, validate backward compatibility and submit normative Core review.
 
 ## P1 — CAL-0.3A: Guided Session & typed metrology contracts
