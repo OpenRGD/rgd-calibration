@@ -26,7 +26,11 @@
     "recommendation",
     "review_status",
     "reasons",
-    "authority"
+    "authority",
+    "measurement_kind",
+    "reviewer_claim_ref",
+    "review_time_ref",
+    "intent"
   ],
   "properties": {
     "schema_version": {
@@ -205,7 +209,9 @@
           "local_byte_status",
           "availability_report_sha256",
           "reported_states",
-          "availability_conflict"
+          "availability_conflict",
+          "source_ref",
+          "digest_interpretation"
         ],
         "properties": {
           "evidence_id": {
@@ -260,6 +266,17 @@
           },
           "availability_conflict": {
             "type": "boolean"
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "digest_interpretation": {
+            "enum": [
+              "legacy_unqualified",
+              "raw_bytes_sha256_review"
+            ]
           }
         }
       },
@@ -413,6 +430,36 @@
           "const": false
         }
       }
+    },
+    "measurement_kind": {
+      "enum": [
+        "observed",
+        "estimated"
+      ]
+    },
+    "reviewer_claim_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "review_time_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "intent": {
+      "enum": [
+        "review_only",
+        "consider_scoped_reuse",
+        "request_revalidation",
+        "withdrawal_review",
+        "historical_only"
+      ]
     }
   },
   "$defs": {

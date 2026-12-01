@@ -207,7 +207,7 @@ class Reviewer:
         result=[]
         for key,x in sorted(rows.items()):
             e=by_id[key]
-            reports_for=reports.get((x["source_ref"],x["content_sha256"]),[])
+            reports_for=reports.get((x["source_ref"],x["content_sha256"]),[]) if x["digest_interpretation"]=="raw_bytes_sha256_review" else []
             states=sorted({v for v,_ in reports_for})
             if x["digest_interpretation"]=="legacy_unqualified":
                 status="unqualified_digest"
@@ -218,6 +218,7 @@ class Reviewer:
             else:
                 status="raw_bytes_match" if sha(packets[key])==x["content_sha256"] else "raw_bytes_mismatch"
             result.append({"evidence_id":key,"origin":e["origin"],"content_sha256":e["content_sha256"],
+                           "source_ref":x["source_ref"],"digest_interpretation":x["digest_interpretation"],
                            "local_byte_status":status,"availability_report_sha256":sorted(h for _,h in reports_for),
                            "reported_states":states,"availability_conflict":len(states)>1})
         return result
@@ -227,7 +228,8 @@ class Reviewer:
                previous_raw=None,comparison_raw=None):
         packets={} if packets is None else packets
         require(type(packets) is dict and len(packets)<=128 and type(availability) in (tuple,list)
-                and len(availability)<=128,"PACKET_LIMIT")
+                and len(availability)<=128 and all(type(x) is bytes for x in packets.values())
+                and all(type(x) is bytes for x in availability),"PACKET_LIMIT")
         inputs=[request_raw,profile_raw,before_raw,after_raw,mutation_raw,conformance_raw,passive_raw,previous_raw,comparison_raw,
                 *packets.values(),*availability]
         require(all(x is None or type(x) is bytes for x in inputs),"BYTES_REQUIRED")
@@ -273,7 +275,12 @@ class Reviewer:
         require((q["conformance_profile"] is None)==(conformance_raw is None),"CONFORMANCE_PACKET_MISMATCH")
         if conformance_raw is not None:
             require_raw(q["conformance_profile"],conformance_raw)
-        reasons=["EXTERNAL_AUTHORITY_AND_APPLICABILITY_UNVERIFIED","LEGACY_MODEL_DIGEST_NOT_SOURCE_ROOT"]
+        reasons=["EXTERNAL_AUTHORITY_AND_APPLICABILITY_UNVERIFIED","LEGACY_MODEL_DIGEST_NOT_SOURCE_ROOT",
+                 "HARDWARE_SLOT_BINDING_UNVERIFIED"]
+        if event is not None:
+            reasons.append("CASE_LINEAGE_AND_CURRENT_HEAD_UNVERIFIED")
+        if b is not None and a["instance_scope"]!=b["instance_scope"]:
+            reasons.append("CROSS_INSTANCE_NO_PROFILE_TRANSFER")
         if not old_slot or not new_slot:
             reasons.append("SLOT_OR_JOINT_UNRESOLVED")
         if a["physical_enrollment_claim"] is None or b is None or b["physical_enrollment_claim"] is None:
@@ -349,8 +356,9 @@ class Reviewer:
             if expected is not None and c["basis"]=="effective_to_observed" and all(
                     sc is not None and (sc["source"]["source_root"],sc["instance_scope"],sc["as_built_revision"])==expected
                     and sc["family_id"]==s["family_id"] and sc["component_ref"]==s["joint_ref"]
-                    and sc["parameter_ref"]==canonical for sc in scopes):
+                    and sc["parameter_ref"]==canonical and sc["comparison_context"]==b["conditions_ref"] for sc in scopes):
                 comparison.update(status="recomputed_diagnostic",result_raw_sha256=sha(encode(c)))
+                reasons.append("COMPARISON_EFFECTIVE_PROJECTION_UNVERIFIED")
             else:
                 comparison["status"]="context_mismatch"
                 reasons.append("COMPARISON_SCOPE_MISMATCH")
@@ -362,7 +370,9 @@ class Reviewer:
         out={"schema_version":"cal.applicability-review-result.v0.1-candidate",
              "request_raw_sha256":sha(request_raw),"profile_raw_sha256":sha(profile_raw),"profile_id":p["profile_id"],
              "profile_local_seal_sha256":p["integrity_sha256"],"historical_profile_state":p["state"],
-             "local_profile_validation":"actual_cal_verify_pass","selection":s,"calibrated_context":a,"review_context":b,
+             "local_profile_validation":"actual_cal_verify_pass","selection":s,"measurement_kind":m["kind"],
+             "reviewer_claim_ref":q["reviewer_claim_ref"],"review_time_ref":q["review_time_ref"],"intent":intent,
+             "calibrated_context":a,"review_context":b,
              "before_record_raw_sha256":sha(before_raw),"review_record_raw_sha256":None if after_raw is None else sha(after_raw),
              "mutation_record_raw_sha256":None if mutation_raw is None else sha(mutation_raw),
              "impact":impact,"evidence":evidence,"comparison":comparison,
