@@ -366,7 +366,8 @@
             "enum": [
               "not_supplied",
               "recomputed_diagnostic",
-              "context_mismatch"
+              "context_mismatch",
+              "withheld_for_review"
             ]
           },
           "comparison_request_raw_sha256": {

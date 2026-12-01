@@ -1,0 +1,439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:occhi-historical-review:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "original_claims",
+    "artifacts",
+    "checks",
+    "estimates",
+    "fit_metrics",
+    "retained_raw_fields",
+    "reasons",
+    "review_status",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.occhi-historical-review.v0.1-candidate"
+    },
+    "original_claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capture_raw_sha256",
+        "original_estimate_raw_sha256",
+        "image_inventory_sha256",
+        "capture_board_size_recorded",
+        "historical_estimate_square_mm",
+        "historical_operator_confirmation",
+        "replay_square_mm_assumed",
+        "source_commit",
+        "estimator_sha256"
+      ],
+      "properties": {
+        "capture_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "original_estimate_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "image_inventory_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "capture_board_size_recorded": {
+          "type": "boolean"
+        },
+        "historical_estimate_square_mm": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])"
+        },
+        "historical_operator_confirmation": {
+          "type": "boolean"
+        },
+        "replay_square_mm_assumed": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])"
+        },
+        "source_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "estimator_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_raw_sha256",
+        "replay_raw_sha256",
+        "capture_raw_sha256",
+        "original_estimate_raw_sha256",
+        "estimator_raw_sha256",
+        "image_manifest_raw_sha256"
+      ],
+      "properties": {
+        "receipt_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "replay_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "capture_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "original_estimate_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estimator_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image_manifest_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "estimator_source_bytes",
+        "capture_metadata",
+        "original_estimate",
+        "image_inventory",
+        "pair_metadata",
+        "capture_board_size",
+        "replay_pair_count",
+        "capture_pair_count",
+        "replay_original_pair_sequence"
+      ],
+      "properties": {
+        "estimator_source_bytes": {
+          "enum": [
+            "not_supplied",
+            "matches_reviewed_git_blob"
+          ]
+        },
+        "capture_metadata": {
+          "enum": [
+            "not_supplied",
+            "exact_receipt_bytes"
+          ]
+        },
+        "original_estimate": {
+          "enum": [
+            "not_supplied",
+            "exact_receipt_bytes"
+          ]
+        },
+        "image_inventory": {
+          "enum": [
+            "not_supplied",
+            "declared_manifest_matches_receipt"
+          ]
+        },
+        "pair_metadata": {
+          "enum": [
+            "not_assessed",
+            "exact_reference_subset"
+          ]
+        },
+        "capture_board_size": {
+          "enum": [
+            "unknown",
+            "not_recorded",
+            "declared_match"
+          ]
+        },
+        "replay_pair_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "capture_pair_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "replay_original_pair_sequence": {
+          "enum": [
+            "not_assessed",
+            "same_declared_sequence",
+            "different_declared_sequence"
+          ]
+        }
+      }
+    },
+    "estimates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_pointer",
+          "typed_value",
+          "source_unit",
+          "conversion_rule",
+          "max_rounding_error_decimal",
+          "scale_status"
+        ],
+        "properties": {
+          "source_pointer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "typed_value": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "family_id",
+              "parameter_ref",
+              "component_ref",
+              "scope",
+              "quantity",
+              "uncertainty"
+            ],
+            "properties": {
+              "family_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "parameter_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "component_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "scope": {
+                "type": "null"
+              },
+              "quantity": {
+                "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Quantity"
+              },
+              "uncertainty": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "unknown"
+                  }
+                }
+              }
+            }
+          },
+          "source_unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "conversion_rule": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "max_rounding_error_decimal": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])"
+          },
+          "scale_status": {
+            "enum": [
+              "pixel_or_dimensionless",
+              "nominal_scale_not_physically_verified"
+            ]
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "fit_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rms_A_px",
+        "rms_B_px",
+        "rms_stereo_px",
+        "rectified_vertical_median_px",
+        "rectified_vertical_p95_px",
+        "baseline_mm_nominal_scale"
+      ],
+      "properties": {
+        "rms_A_px": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])"
+        },
+        "rms_B_px": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])"
+        },
+        "rms_stereo_px": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])"
+        },
+        "rectified_vertical_median_px": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])"
+        },
+        "rectified_vertical_p95_px": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])"
+        },
+        "baseline_mm_nominal_scale": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])"
+        }
+      }
+    },
+    "retained_raw_fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "minItems": 1,
+      "maxItems": 16
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "review_status": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_verified",
+        "historical_subject_verified",
+        "capture_dataset_verified",
+        "physical_scale_verified",
+        "physical_sensor_order_verified",
+        "exposure_time_qualified",
+        "computational_replay_verified",
+        "metrology_certified",
+        "applicability_verified",
+        "profile_committed",
+        "metric_depth_allowed",
+        "history_committed",
+        "actuation_enabled"
+      ],
+      "properties": {
+        "source_verified": {
+          "const": false
+        },
+        "historical_subject_verified": {
+          "const": false
+        },
+        "capture_dataset_verified": {
+          "const": false
+        },
+        "physical_scale_verified": {
+          "const": false
+        },
+        "physical_sensor_order_verified": {
+          "const": false
+        },
+        "exposure_time_qualified": {
+          "const": false
+        },
+        "computational_replay_verified": {
+          "const": false
+        },
+        "metrology_certified": {
+          "const": false
+        },
+        "applicability_verified": {
+          "const": false
+        },
+        "profile_committed": {
+          "const": false
+        },
+        "metric_depth_allowed": {
+          "const": false
+        },
+        "history_committed": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        }
+      }
+    }
+  }
+}

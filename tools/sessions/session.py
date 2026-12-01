@@ -103,6 +103,22 @@ class SessionReviewer:
         mh=sha(manifest_raw)
         records={};refs={};leaves={};phase="declared";previous=None
         evidence_entries=[];declarations=[];reviews=[];candidate=None
+        # First pass admits only session metadata; evaluate supplied holds before
+        # inspecting any optional comparison packet or hashing evidence bytes.
+        parsed=[]
+        for raw in event_raws:
+            event=decode(raw);self.v["session-event"].validate(event);parsed.append(event)
+        for event in parsed:
+            if event["event_type"]!="evidence":continue
+            p=event["payload"];key=event["event_id"]
+            require(len(evidence_entries)<128,"EVIDENCE_LIMIT")
+            evidence_entries.append({"id":key,"source_ref":p["source_ref"],"content_sha256":p["content_sha256"],"origin":p["origin"]})
+            declarations.append({"evidence_id":key,"source_ref":p["source_ref"],"content_sha256":p["content_sha256"],
+                                 "digest_interpretation":p["digest_interpretation"]})
+        needed={x["id"] for x in evidence_entries}
+        require(len(needed)==len(evidence_entries),"DUPLICATE_EVIDENCE_EVENT")
+        evidence=app.review_evidence_entries(self.temporal,evidence_entries,declarations,needed,evidence_packets,availability)
+        held_digests={e["content_sha256"] for e in evidence if e["local_byte_status"]=="withheld_for_review" or e["related_hold_report_sha256"]}
         used_comparisons=set();event_hashes=[]
         reasons={"EXTERNAL_AUTHORITY_UNVERIFIED","NO_CURRENT_HEAD_OR_DURABLE_COMMIT",
                  "PHYSICAL_VALIDATION_AND_APPLICABILITY_UNVERIFIED"}
@@ -125,8 +141,7 @@ class SessionReviewer:
         def prior_type(kind):
             return {k for k,e in records.items() if e["event_type"]==kind}
 
-        for i,raw in enumerate(event_raws,1):
-            e=decode(raw);self.v["session-event"].validate(e)
+        for i,(raw,e) in enumerate(zip(event_raws,parsed),1):
             key=e["event_id"];kind=e["event_type"];p=e["payload"]
             require(phase not in TERMINAL,"EVENT_AFTER_TERMINAL")
             require(e["session_raw_sha256"]==mh and e["sequence"]==i and
@@ -142,13 +157,8 @@ class SessionReviewer:
             elif kind=="evidence":
                 require(phase in ("measuring","validating"),"INVALID_EVIDENCE_PHASE")
                 require(p["purpose"]==("estimation" if phase=="measuring" else "validation"),"EVIDENCE_PURPOSE_MISMATCH")
-                require(len(evidence_entries)<128,"EVIDENCE_LIMIT")
                 if m["mode"]=="synthetic":require(p["origin"] not in PHYSICAL,"SYNTHETIC_PHYSICAL_ORIGIN")
                 # Origin is a claim, historical or guided, never actual sensor admission.
-                row={"id":key,"source_ref":p["source_ref"],"content_sha256":p["content_sha256"],"origin":p["origin"]}
-                evidence_entries.append(row)
-                declarations.append({"evidence_id":key,"source_ref":p["source_ref"],"content_sha256":p["content_sha256"],
-                                     "digest_interpretation":p["digest_interpretation"]})
                 leaf={key}
             elif kind=="measurement":
                 require(phase=="measuring","INVALID_MEASUREMENT_PHASE")
@@ -210,16 +220,20 @@ class SessionReviewer:
                 status="not_supplied";ch=None;rh=None
                 cr=p["comparison_request"]
                 if cr is not None:
-                    require(key in comparison_packets and sha(comparison_packets[key])==cr["raw_sha256"],
-                            "COMPARISON_PACKET_MISMATCH")
-                    used_comparisons.add(key);raw_comp=comparison_packets[key];ch=sha(raw_comp)
-                    result=met.compare(raw_comp);val=est["value"];sc=val["scope"]
-                    if (sc is not None and result["basis"]=="effective_to_observed" and
-                            result["reference_scope"]==sc and result["target_scope"]==sc):
-                        status="recomputed_diagnostic";rh=sha(encode(result))
-                        reasons.add("COMPARISON_EFFECTIVE_PROJECTION_UNVERIFIED")
+                    if cr["raw_sha256"] in held_digests or any(records[x]["payload"]["content_sha256"] in held_digests for x in leaf|est_leaves):
+                        if key in comparison_packets:used_comparisons.add(key)
+                        status="withheld_for_review";reasons.add("COMPARISON_EVIDENCE_HOLD")
                     else:
-                        status="context_mismatch";reasons.add("COMPARISON_SCOPE_MISMATCH")
+                        require(key in comparison_packets and sha(comparison_packets[key])==cr["raw_sha256"],
+                                "COMPARISON_PACKET_MISMATCH")
+                        used_comparisons.add(key);raw_comp=comparison_packets[key];ch=sha(raw_comp)
+                        result=met.compare(raw_comp);val=est["value"];sc=val["scope"]
+                        if (sc is not None and result["basis"]=="effective_to_observed" and
+                                result["reference_scope"]==sc and result["target_scope"]==sc):
+                            status="recomputed_diagnostic";rh=sha(encode(result))
+                            reasons.add("COMPARISON_EFFECTIVE_PROJECTION_UNVERIFIED")
+                        else:
+                            status="context_mismatch";reasons.add("COMPARISON_SCOPE_MISMATCH")
                 reviews.append({"event_ref":event_ref(e,raw),"estimate_ref":p["estimate_ref"],
                                 "method":p["method"],"reported_outcome":p["reported_outcome"],
                                 "independence":independence,"comparison_status":status,
@@ -248,17 +262,14 @@ class SessionReviewer:
             previous=sha(raw);event_hashes.append(previous)
 
         require(set(comparison_packets)==used_comparisons,"UNDECLARED_COMPARISON_PACKET")
-        # Reuse the exact CAL 01D.1 function on generic declared evidence rows.
-        # All input bytes were supplied by caller; no artifact URI is opened.
-        needed={x["id"] for x in evidence_entries}
-        evidence=app.review_evidence_entries(self.temporal,evidence_entries,declarations,needed,
-                                              evidence_packets,availability)
         if any(e["local_byte_status"]!="raw_bytes_match" or e["availability_conflict"] for e in evidence):
             reasons.add("EVIDENCE_REVIEW_INCOMPLETE")
         if any(e["local_byte_status"]=="withheld_for_review" for e in evidence):
             reasons.add("EVIDENCE_WITHHELD_REVIEW_HOLD")
-        if not any(r["method"]=="independent_reference" for r in reviews):
-            reasons.add("INDEPENDENT_REFERENCE_NOT_RECORDED")
+        estimated={k for k,e in records.items() if e["event_type"]=="estimate"}
+        independently_reviewed={r["estimate_ref"]["event_id"] for r in reviews if r["method"]=="independent_reference" and r["reported_outcome"]=="pass_claim"}
+        if not estimated or independently_reviewed!=estimated:
+            reasons.add("INDEPENDENT_REFERENCE_NOT_RECORDED_FOR_ALL_ESTIMATES")
         if any(r["reported_outcome"]!="pass_claim" for r in reviews):
             reasons.add("VALIDATION_REVIEW_INCOMPLETE")
         if phase not in TERMINAL:reasons.add("INCOMPLETE_SESSION_PREFIX")
