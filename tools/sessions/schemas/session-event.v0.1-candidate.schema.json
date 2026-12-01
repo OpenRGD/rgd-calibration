@@ -1,0 +1,1309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "EventRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "raw_sha256"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "TypedValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family_id",
+        "parameter_ref",
+        "component_ref",
+        "scope",
+        "quantity",
+        "uncertainty"
+      ],
+      "properties": {
+        "family_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "parameter_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "component_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Scope"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quantity": {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Quantity"
+        },
+        "uncertainty": {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Uncertainty"
+        }
+      }
+    },
+    "SessionContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "instance_scope",
+        "as_built_revision",
+        "conditions_ref"
+      ],
+      "properties": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest_profile",
+            "source_root"
+          ],
+          "properties": {
+            "digest_profile": {
+              "const": "OPENRGD_SOURCE_TREE_SHA256_V1"
+            },
+            "source_root": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        "instance_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace_ref",
+            "instance_ref"
+          ],
+          "properties": {
+            "namespace_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            },
+            "instance_ref": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+            }
+          }
+        },
+        "as_built_revision": {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/AsBuiltRef"
+        },
+        "conditions_ref": {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+        }
+      }
+    }
+  },
+  "$id": "urn:openrgd:cal:session-event:v0.1-candidate",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "inspect"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inspection_ref",
+            "notes_ref"
+          ],
+          "properties": {
+            "inspection_ref": {
+              "anyOf": [
+                {
+                  "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "notes_ref": {
+              "anyOf": [
+                {
+                  "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "prepare"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "procedure_ref",
+            "preflight_ref"
+          ],
+          "properties": {
+            "procedure_ref": {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            "preflight_ref": {
+              "anyOf": [
+                {
+                  "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "evidence"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_ref",
+            "content_sha256",
+            "digest_interpretation",
+            "origin",
+            "purpose",
+            "source_time_ref",
+            "clock_domain_ref",
+            "boot_ref"
+          ],
+          "properties": {
+            "source_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "content_sha256": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "digest_interpretation": {
+              "enum": [
+                "legacy_unqualified",
+                "raw_bytes_sha256_review"
+              ]
+            },
+            "origin": {
+              "enum": [
+                "physical_sensor",
+                "human_measurement",
+                "simulation",
+                "nominal_model",
+                "derived",
+                "unknown"
+              ]
+            },
+            "purpose": {
+              "enum": [
+                "estimation",
+                "validation"
+              ]
+            },
+            "source_time_ref": {
+              "anyOf": [
+                {
+                  "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "clock_domain_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "boot_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "measurement"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "origin",
+            "method_ref",
+            "evidence_refs",
+            "time_ref"
+          ],
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/TypedValue"
+            },
+            "origin": {
+              "enum": [
+                "physical_sensor",
+                "human_measurement",
+                "simulation",
+                "nominal_model",
+                "derived",
+                "unknown"
+              ]
+            },
+            "method_ref": {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EventRef"
+              },
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "time_ref": {
+              "anyOf": [
+                {
+                  "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "begin_estimation"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "estimate"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "algorithm_ref",
+            "algorithm_version",
+            "environment_ref",
+            "input_refs",
+            "residual_report_ref"
+          ],
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/TypedValue"
+            },
+            "algorithm_ref": {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            "algorithm_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "environment_ref": {
+              "anyOf": [
+                {
+                  "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "input_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EventRef"
+              },
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "residual_report_ref": {
+              "anyOf": [
+                {
+                  "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "correction_proposed"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "estimate_ref",
+            "operation",
+            "candidate_value"
+          ],
+          "properties": {
+            "estimate_ref": {
+              "$ref": "#/$defs/EventRef"
+            },
+            "operation": {
+              "enum": [
+                "additive_delta",
+                "absolute_override",
+                "multiplicative_factor",
+                "typed_review_only"
+              ]
+            },
+            "candidate_value": {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/Quantity"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "begin_validation"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "validation"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "estimate_ref",
+            "method",
+            "protocol_ref",
+            "reported_outcome",
+            "evidence_refs",
+            "comparison_request"
+          ],
+          "properties": {
+            "estimate_ref": {
+              "$ref": "#/$defs/EventRef"
+            },
+            "method": {
+              "enum": [
+                "computational_replay",
+                "independent_reference",
+                "schema_review"
+              ]
+            },
+            "protocol_ref": {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            "reported_outcome": {
+              "enum": [
+                "pass_claim",
+                "fail_claim",
+                "indeterminate",
+                "not_assessed"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EventRef"
+              },
+              "minItems": 0,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "comparison_request": {
+              "anyOf": [
+                {
+                  "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "record_candidate"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "estimate_refs",
+            "validation_refs",
+            "correction_refs"
+          ],
+          "properties": {
+            "estimate_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EventRef"
+              },
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "validation_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EventRef"
+              },
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "correction_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EventRef"
+              },
+              "minItems": 0,
+              "maxItems": 128,
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "cancel"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason"
+          ],
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "abort"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason"
+          ],
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "session_raw_sha256",
+        "event_id",
+        "sequence",
+        "previous_event_raw_sha256",
+        "event_time_ref",
+        "grants_authority",
+        "event_type",
+        "payload"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "cal.session-event.v0.1-candidate"
+        },
+        "session_raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "previous_event_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_time_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "event_type": {
+          "const": "fail"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason"
+          ],
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        }
+      }
+    }
+  ]
+}

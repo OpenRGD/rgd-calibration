@@ -185,8 +185,8 @@ A merged candidate **does not** turn RI's independent [Draft PR #4](https://gith
 - [x] 01A: [Parameter register and exact source coverage](CAL_SCHEMA_01A_PARAMETER_RECONCILIATION.md), #18 merged after 17/17 CI; no normative change.
 - [x] 01B: [Instance architecture and change routing](CAL_SCHEMA_01B_INSTANCE_ARCHITECTURE.md), #19 merged after 17/17 CI; normative packaging/owner approvals remain open.
 - [x] 01C: [Typed metrology/scoped comparison](CAL_SCHEMA_01C_TYPED_METROLOGY.md), #20 merged after 17/17 CI; no operational adoption.
-- [ ] 01D.1: [Scoped historical profile/evidence applicability candidate and owner exchange](CAL_SCHEMA_01D_APPLICABILITY.md); CI and owner review.
-- [ ] 01D.2: Typed estimates, session lifecycle and historical evidence reconciliation.
+- [x] 01D.1: [Scoped historical profile/evidence applicability candidate and owner exchange](CAL_SCHEMA_01D_APPLICABILITY.md), #21 merged after 17/17 CI; owner authority pending.
+- [ ] 01D.2: [Typed session chain, estimates and historical OCCHI reconciliation](CAL_SCHEMA_01D2_SESSIONS.md); CI and owner review, not durable commit.
 - [ ] 01D.3: Authenticated applicability, accepted identity/AsBuilt/head, RI/time evidence, owner policy, durable lifecycle and cross-model review.
 - [ ] 01E–01H: Extend reviewed families, validate backward compatibility and submit normative Core review.
 

@@ -1,0 +1,62 @@
+name: CAL-SCHEMA-01D.2 typed sessions and historical evidence
+on:
+  pull_request:
+    paths:
+      - 'tools/sessions/**'
+      - 'tools/applicability/review.py'
+      - 'tests/test_cal_session_review.py'
+      - 'tests/test_cal_historical_occhi.py'
+      - 'docs/CAL_SCHEMA_01D2_SESSIONS.md'
+      - '.github/workflows/cal-schema-01d2.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/sessions/**'
+      - 'tools/applicability/review.py'
+      - 'tests/test_cal_session_review.py'
+      - 'tests/test_cal_historical_occhi.py'
+      - 'docs/CAL_SCHEMA_01D2_SESSIONS.md'
+      - '.github/workflows/cal-schema-01d2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conformance:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CAL_01D2_HISTORY: ${{ github.workspace }}/_schema01d2/history
+      CAL_01D2_LEGACY: ${{ github.workspace }}/_schema01d2/legacy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: e793d29ea51b95635ed052e55feb88a56853bf34
+          path: _schema01d2/history
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: 971c8c689942730b0a903c02fc2270d84a6c5ccb
+          path: _schema01d2/legacy
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install 'jsonschema==4.23.0'
+      - name: Exact source and candidate session / historical conformance
+        run: |
+          test "$(git -C _schema01d2/legacy rev-parse HEAD)" = 971c8c689942730b0a903c02fc2270d84a6c5ccb
+          python -B -m unittest discover -s tests -p test_cal_session_review.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_session_review.py -v
+          python -B -m unittest discover -s tests -p test_cal_historical_occhi.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_historical_occhi.py -v
+          python -B -m unittest discover -s tests -p test_scoped_twin_comparison.py -v

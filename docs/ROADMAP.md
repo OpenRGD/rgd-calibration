@@ -14,6 +14,7 @@ This file is a brief milestone index. The checklist contains acceptance gates, d
 | CAL-SCHEMA-01B | [Instance/source-of-truth and twin alignment architecture](CAL_SCHEMA_01B_INSTANCE_ARCHITECTURE.md) | Candidate / owner review |
 | CAL-SCHEMA-01C | [Typed metrology and scoped twin comparison](CAL_SCHEMA_01C_TYPED_METROLOGY.md) | Candidate / CI review |
 | CAL-SCHEMA-01D.1 | [Scoped evidence and applicability owner exchange](CAL_SCHEMA_01D_APPLICABILITY.md) | Candidate / CI review |
+| CAL-SCHEMA-01D.2 | [Typed session chain and historical evidence candidate](CAL_SCHEMA_01D2_SESSIONS.md) | Candidate / CI review |
 | CAL-0.3A | Offline guided session engine and typed metrology contracts | Planned |
 | CAL-0.3B | Guided joint/encoder/zero/reference procedures | Planned |
 | CAL-0.3C | Guided camera, IMU, force/contact and temporal alignment | Planned |
