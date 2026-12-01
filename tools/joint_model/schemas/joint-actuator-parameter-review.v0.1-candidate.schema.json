@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:joint-actuator-parameter-review:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_raw_sha256",
+    "as_built_raw_sha256",
+    "source_profile_raw_sha256",
+    "source_resolution_sha256",
+    "source_status",
+    "joint_ref",
+    "joint_kind",
+    "scope_status",
+    "sample_count",
+    "present_families",
+    "missing_families",
+    "review_status",
+    "reasons",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.joint-actuator-parameter-review.v0.1-candidate"
+    },
+    "request_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "as_built_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "source_profile_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "source_resolution_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "source_status": {
+      "enum": [
+        "exact_declared_root_and_joint",
+        "unresolved"
+      ]
+    },
+    "joint_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+    },
+    "joint_kind": {
+      "enum": [
+        "REVOLUTE",
+        "CONTINUOUS",
+        "PRISMATIC"
+      ]
+    },
+    "scope_status": {
+      "enum": [
+        "joint_declaration_only",
+        "joint_and_actuator_declarations_linked",
+        "unresolved"
+      ]
+    },
+    "sample_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64
+    },
+    "present_families": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "missing_families": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "review_status": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grants_authority",
+        "source_verified",
+        "physical_identity_verified",
+        "encoder_binding_verified",
+        "transmission_verified",
+        "metrology_certified",
+        "applicability_verified",
+        "safe_limits_verified",
+        "profile_committed",
+        "actuation_enabled"
+      ],
+      "properties": {
+        "grants_authority": {
+          "const": false
+        },
+        "source_verified": {
+          "const": false
+        },
+        "physical_identity_verified": {
+          "const": false
+        },
+        "encoder_binding_verified": {
+          "const": false
+        },
+        "transmission_verified": {
+          "const": false
+        },
+        "metrology_certified": {
+          "const": false
+        },
+        "applicability_verified": {
+          "const": false
+        },
+        "safe_limits_verified": {
+          "const": false
+        },
+        "profile_committed": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        }
+      }
+    }
+  }
+}
