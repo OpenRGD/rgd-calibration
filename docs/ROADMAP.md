@@ -19,6 +19,7 @@ This file is a brief milestone index. The checklist contains acceptance gates, d
 | CAL-SCHEMA-01D.3B.1 | [Signed review recommendation / owner trust exchange](CAL_SCHEMA_01D3B_APPROVAL.md) | Candidate / authority HOLD |
 | CAL-SCHEMA-01D.3B.2A | [Authority readiness / actual Core-C.2D.1 exchange](CAL_SCHEMA_01D3B2_ACCEPTANCE.md) | Candidate / authority HOLD |
 | CAL-SCHEMA-01E.1 | [Joint and actuator parameter model](CAL_SCHEMA_01E1_JOINT_MODEL.md) | Candidate / CI review |
+| CAL-SCHEMA-01E.2A | [Exact nominal and typed scalar correction reconciliation](CAL_SCHEMA_01E2_CORRECTIONS.md) | Candidate / CI review |
 | CAL-0.3A | Offline guided session engine and typed metrology contracts | Planned |
 | CAL-0.3B | Guided joint/encoder/zero/reference procedures | Planned |
 | CAL-0.3C | Guided camera, IMU, force/contact and temporal alignment | Planned |

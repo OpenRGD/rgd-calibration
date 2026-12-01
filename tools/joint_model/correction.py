@@ -96,6 +96,7 @@ def nominal_value(ref, rule, q, b, resolver, resolution, spec):
     doc,status=source_document(resolver,resolution,spec,ref["file"],ref["raw_sha256"])
     parts=tokens(ref["pointer"])
     key=parts[1];row=get(doc,parts[:2])
+    require(type(row) is dict,"NOMINAL_ROW_SHAPE")
     a=q["actuator"];ns=rule["namespace"]
     if ns=="joint":
         require(key==q["joint_ref"],"NOMINAL_JOINT_TARGET_MISMATCH")
@@ -114,7 +115,7 @@ def nominal_value(ref, rule, q, b, resolver, resolution, spec):
             # Only the single-actuator/single-matching-row declared scope.
             desc,_=source_document(resolver,resolution,spec,"spec/01_foundation/description.jsonc")
             actuators=[x for x in desc["actuators_topology_map"].values()
-                       if x.get("drives_joint_ref_str")==q["joint_ref"]]
+                       if type(x) is dict and x.get("drives_joint_ref_str")==q["joint_ref"]]
             rows=[x for x in doc["joint_dynamics_map"].values() if
                   type(x) is dict and x.get("target_joint_ref_str")==q["joint_ref"] and
                   x.get("component_model_ref_str")==model]
@@ -225,6 +226,7 @@ class Reviewer:
             require(manifest_raw is None and not event_raws and not availability,"UNDECLARED_SESSION_PACKET")
             session_digest=None
         else:
+            require(op=="record_only" or op==rule["legacy_session_operation"],"LEGACY_CORRECTION_OPERATION_NOT_PRESERVED")
             session_digest=self.session_link(link,q,s,manifest_raw,event_raws,availability)
         reasons={"PHYSICAL_AUTHORITY_AND_APPLICABILITY_UNVERIFIED","NO_ACCEPTED_EFFECTIVE_VALUE_OR_PROFILE",
                  "NO_UNCERTAINTY_PROPAGATION","INTERPRETATION_METHOD_AND_EVIDENCE_UNRESOLVED"}
