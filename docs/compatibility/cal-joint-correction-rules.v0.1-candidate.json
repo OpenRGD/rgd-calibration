@@ -1,0 +1,425 @@
+{
+  "schema_version": "0.1.0-candidate",
+  "status": "non_normative",
+  "joint_model_pin": "24fc143c8d962dfbfe57233788d70c70f89962dc",
+  "core_pin": "06fd57f37b7dd810734873608e694e105258e0e0",
+  "families": [
+    {
+      "family_id": "joint.zero_offset",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": "additive_delta",
+      "notes": "No qualified nominal scalar zero or composition convention in reviewed legacy source. Retain the offset, never add it to a guessed zero or a prior delta."
+    },
+    {
+      "family_id": "joint.mechanical_zero",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Reference datum; no canonical numerical baseline."
+    },
+    {
+      "family_id": "joint.kinematic_zero",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Reference datum; no canonical numerical baseline."
+    },
+    {
+      "family_id": "joint.initial_reference",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Saved position reference; not current position or a correction target."
+    },
+    {
+      "family_id": "joint.safe_rest_reference",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Declared rest reference, never a motion or safety policy."
+    },
+    {
+      "family_id": "encoder.zero_native",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Native count/boot reference; no qualified nominal value or coordinate conversion."
+    },
+    {
+      "family_id": "encoder.counts_per_unit",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Scale claim; no canonical native count convention."
+    },
+    {
+      "family_id": "encoder.direction",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Categorical sign; no inferred conversion or driver setting."
+    },
+    {
+      "family_id": "joint.backlash",
+      "operations": [
+        "record_only",
+        "absolute_override",
+        "additive_delta"
+      ],
+      "target_families": [
+        "joint.backlash"
+      ],
+      "nominal_rules": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pattern": "/joint_dynamics_map/*/friction_model/backlash_hysteresis_rad_float",
+          "namespace": "joint_dynamics",
+          "unit": "rad"
+        }
+      ],
+      "legacy_session_operation": "absolute_override",
+      "notes": "Absolute sample may be represented as replacement or as exact derived difference from the selected nominal value; diagnostic only. Angular nominal fields are not linear equivalents."
+    },
+    {
+      "family_id": "joint.hysteresis_width",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Method-dependent model; no qualified canonical baseline."
+    },
+    {
+      "family_id": "joint.observed_range_lower",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Observed evidence only; never override nominal or safety limits."
+    },
+    {
+      "family_id": "joint.observed_range_upper",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Observed evidence only; never override nominal or safety limits."
+    },
+    {
+      "family_id": "transmission.output_per_input",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Vendor reduction convention unqualified; no inferred inverse or multiplication of internal ratios."
+    },
+    {
+      "family_id": "transmission.direction",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Direction claim; no driver configuration projection."
+    },
+    {
+      "family_id": "transmission.efficiency",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "Nominal profile/model and conditions ambiguous; no silent pct/fraction interpretation."
+    },
+    {
+      "family_id": "dynamics.friction_factor",
+      "operations": [
+        "record_only",
+        "multiplicative_factor"
+      ],
+      "target_families": [
+        "dynamics.coulomb_friction",
+        "dynamics.viscous_friction"
+      ],
+      "nominal_rules": [],
+      "legacy_session_operation": "multiplicative_factor",
+      "notes": "Factor is dimensionless. Select one explicit target coefficient. Never apply globally or stack."
+    },
+    {
+      "family_id": "dynamics.damping_factor",
+      "operations": [
+        "record_only",
+        "multiplicative_factor"
+      ],
+      "target_families": [
+        "dynamics.damping"
+      ],
+      "nominal_rules": [],
+      "legacy_session_operation": "multiplicative_factor",
+      "notes": "Factor is dimensionless. Select one explicit target coefficient. Never apply globally or stack."
+    },
+    {
+      "family_id": "dynamics.coulomb_friction",
+      "operations": [
+        "record_only",
+        "absolute_override",
+        "additive_delta"
+      ],
+      "target_families": [
+        "dynamics.coulomb_friction"
+      ],
+      "nominal_rules": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pattern": "/joint_dynamics_map/*/friction_model/coulomb_friction_nm_float",
+          "namespace": "joint_dynamics",
+          "unit": "N*m"
+        }
+      ],
+      "legacy_session_operation": null,
+      "notes": "Absolute sample may be represented as replacement or as exact derived difference from the selected nominal value; diagnostic only. Angular nominal fields are not linear equivalents."
+    },
+    {
+      "family_id": "dynamics.viscous_friction",
+      "operations": [
+        "record_only",
+        "absolute_override",
+        "additive_delta"
+      ],
+      "target_families": [
+        "dynamics.viscous_friction"
+      ],
+      "nominal_rules": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pattern": "/joint_dynamics_map/*/friction_model/viscous_friction_nm_s_per_rad_float",
+          "namespace": "joint_dynamics",
+          "unit": "N*m*s/rad"
+        }
+      ],
+      "legacy_session_operation": null,
+      "notes": "Absolute sample may be represented as replacement or as exact derived difference from the selected nominal value; diagnostic only. Angular nominal fields are not linear equivalents."
+    },
+    {
+      "family_id": "dynamics.damping",
+      "operations": [
+        "record_only",
+        "absolute_override",
+        "additive_delta"
+      ],
+      "target_families": [
+        "dynamics.damping"
+      ],
+      "nominal_rules": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pattern": "/joint_dynamics_map/*/compliance_model/joint_damping_nm_s_per_rad_float",
+          "namespace": "joint_dynamics",
+          "unit": "N*m*s/rad"
+        },
+        {
+          "file": "spec/01_foundation/description.jsonc",
+          "pattern": "/joint_topology_map/*/dynamics_ideal/damping_nms_rad_float",
+          "namespace": "joint",
+          "unit": "N*m*s/rad"
+        }
+      ],
+      "legacy_session_operation": null,
+      "notes": "Absolute sample may be represented as replacement or as exact derived difference from the selected nominal value; diagnostic only. Angular nominal fields are not linear equivalents."
+    },
+    {
+      "family_id": "dynamics.stiffness",
+      "operations": [
+        "record_only",
+        "absolute_override",
+        "additive_delta"
+      ],
+      "target_families": [
+        "dynamics.stiffness"
+      ],
+      "nominal_rules": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pattern": "/joint_dynamics_map/*/compliance_model/joint_stiffness_nm_rad_float",
+          "namespace": "joint_dynamics",
+          "unit": "N*m/rad"
+        }
+      ],
+      "legacy_session_operation": null,
+      "notes": "Absolute sample may be represented as replacement or as exact derived difference from the selected nominal value; diagnostic only. Angular nominal fields are not linear equivalents."
+    },
+    {
+      "family_id": "dynamics.compliance",
+      "operations": [
+        "record_only"
+      ],
+      "target_families": [],
+      "nominal_rules": [],
+      "legacy_session_operation": null,
+      "notes": "No qualified nominal compliance; no implicit reciprocal of stiffness."
+    },
+    {
+      "family_id": "dynamics.reflected_inertia",
+      "operations": [
+        "record_only",
+        "absolute_override",
+        "additive_delta"
+      ],
+      "target_families": [
+        "dynamics.reflected_inertia"
+      ],
+      "nominal_rules": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pattern": "/joint_dynamics_map/*/inertia_model/reflected_inertia_kgm2_float",
+          "namespace": "joint_dynamics",
+          "unit": "kg*m^2"
+        }
+      ],
+      "legacy_session_operation": null,
+      "notes": "Absolute sample may be represented as replacement or as exact derived difference from the selected nominal value; diagnostic only. Angular nominal fields are not linear equivalents."
+    },
+    {
+      "family_id": "actuator.rotor_inertia",
+      "operations": [
+        "record_only",
+        "absolute_override",
+        "additive_delta"
+      ],
+      "target_families": [
+        "actuator.rotor_inertia"
+      ],
+      "nominal_rules": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pattern": "/actuator_model_dynamics_map/*/rotor_dynamics/rotor_inertia_kgm2_float",
+          "namespace": "actuator_model",
+          "unit": "kg*m^2"
+        },
+        {
+          "file": "spec/01_foundation/actuation_library.jsonc",
+          "pattern": "/component_catalog_map/*/mechanical_properties/rotor_inertia_kgm2_float",
+          "namespace": "actuator_model",
+          "unit": "kg*m^2"
+        }
+      ],
+      "legacy_session_operation": null,
+      "notes": "Absolute sample may be represented as replacement or as exact derived difference from the selected nominal value; diagnostic only. Angular nominal fields are not linear equivalents."
+    },
+    {
+      "family_id": "actuator.effort_constant",
+      "operations": [
+        "record_only",
+        "absolute_override",
+        "additive_delta"
+      ],
+      "target_families": [
+        "actuator.effort_constant"
+      ],
+      "nominal_rules": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pattern": "/actuator_model_dynamics_map/*/electrical_model/torque_constant_kt_nm_a_float",
+          "namespace": "actuator_model",
+          "unit": "N*m/A"
+        },
+        {
+          "file": "spec/01_foundation/actuation_library.jsonc",
+          "pattern": "/component_catalog_map/*/performance_limits/torque_constant_kt_nm_a_float",
+          "namespace": "actuator_model",
+          "unit": "N*m/A"
+        }
+      ],
+      "legacy_session_operation": null,
+      "notes": "Absolute sample may be represented as replacement or as exact derived difference from the selected nominal value; diagnostic only. Angular nominal fields are not linear equivalents."
+    },
+    {
+      "family_id": "actuator.phase_resistance",
+      "operations": [
+        "record_only",
+        "absolute_override",
+        "additive_delta"
+      ],
+      "target_families": [
+        "actuator.phase_resistance"
+      ],
+      "nominal_rules": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pattern": "/actuator_model_dynamics_map/*/electrical_model/phase_resistance_ohm_float",
+          "namespace": "actuator_model",
+          "unit": "ohm"
+        },
+        {
+          "file": "spec/01_foundation/actuation_library.jsonc",
+          "pattern": "/component_catalog_map/*/electrical_specs/phase_resistance_ohm_float",
+          "namespace": "actuator_model",
+          "unit": "ohm"
+        }
+      ],
+      "legacy_session_operation": null,
+      "notes": "Absolute sample may be represented as replacement or as exact derived difference from the selected nominal value; diagnostic only. Angular nominal fields are not linear equivalents."
+    },
+    {
+      "family_id": "actuator.phase_inductance",
+      "operations": [
+        "record_only",
+        "absolute_override",
+        "additive_delta"
+      ],
+      "target_families": [
+        "actuator.phase_inductance"
+      ],
+      "nominal_rules": [
+        {
+          "file": "spec/01_foundation/actuation_dynamics.jsonc",
+          "pattern": "/actuator_model_dynamics_map/*/electrical_model/phase_inductance_h_float",
+          "namespace": "actuator_model",
+          "unit": "H"
+        },
+        {
+          "file": "spec/01_foundation/actuation_library.jsonc",
+          "pattern": "/component_catalog_map/*/electrical_specs/phase_inductance_h_float",
+          "namespace": "actuator_model",
+          "unit": "H"
+        }
+      ],
+      "legacy_session_operation": null,
+      "notes": "Absolute sample may be represented as replacement or as exact derived difference from the selected nominal value; diagnostic only. Angular nominal fields are not linear equivalents."
+    }
+  ]
+}

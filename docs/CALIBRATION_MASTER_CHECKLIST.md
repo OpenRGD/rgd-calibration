@@ -192,8 +192,9 @@ A merged candidate **does not** turn RI's independent [Draft PR #4](https://gith
 - [x] 01D.3B.2A: [Pre-acceptance / Core hierarchy and owner gate register](CAL_SCHEMA_01D3B2_ACCEPTANCE.md), #25 merged after 18/18 CI; positive authority HOLD.
 - [ ] 01D.3B.2B: Actual authenticated current appointment/holder/role/purpose, owner approval/revocation, qualified time, accepted historical/current body and typed applicability; all eight owner gates must close before positive approval.
 - [ ] 01D.3C: Immutable commit/recovery and Core RGD manifest integration, durable lifecycle and cross-model review.
-- [ ] 01E.1: [Joint and actuator parameter model](CAL_SCHEMA_01E1_JOINT_MODEL.md), candidate CI and owner review.
-- [ ] 01E.2: Shared typed units, coordinate conventions and exact nominal/measurement/correction/session crosswalk.
+- [x] 01E.1: [Joint and actuator parameter model](CAL_SCHEMA_01E1_JOINT_MODEL.md), #26 merged after 17/17 CI; owner adoption pending.
+- [ ] 01E.2A: [Exact nominal and typed scalar correction reconciliation, legacy session bridge](CAL_SCHEMA_01E2_CORRECTIONS.md); candidate CI and owner review.
+- [ ] 01E.2B: Shared units/coordinate conventions, versioned compound typed session and independent consumer adoption.
 - [ ] 01E.3: Guided non-actuating procedures and independent validation, owner review; no operational application.
 - [ ] 01F–01H: Multisensor families, compatibility and normative Core review.
 
