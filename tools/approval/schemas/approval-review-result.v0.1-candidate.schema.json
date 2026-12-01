@@ -32,7 +32,9 @@
     "acceptance_status",
     "review_status",
     "reasons",
-    "authority"
+    "authority",
+    "supplied_utc_bounds_s",
+    "core_trust_source_commit"
   ],
   "properties": {
     "schema_version": {
@@ -305,6 +307,29 @@
           "const": false
         }
       }
+    },
+    "supplied_utc_bounds_s": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "properties": {
+        "lower": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "upper": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "core_trust_source_commit": {
+      "const": "9cab96eb02d846c963bfe1bf102dd58d60408e21"
     }
   }
 }

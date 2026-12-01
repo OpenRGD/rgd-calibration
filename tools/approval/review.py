@@ -231,6 +231,7 @@ class ApprovalReviewer:
         evidence_scope=[]
         reasons={"EXTERNAL_APPOINTMENT_AND_HOLDER_AUTHORITY_UNVERIFIED","CLOCK_BOUNDS_NOT_QUALIFIED",
                  "CURRENT_HEAD_AND_ACCESS_UNVERIFIED","METROLOGY_AND_TYPED_APPLICABILITY_UNVERIFIED",
+                 "OPERATOR_REVIEWER_INDEPENDENCE_UNVERIFIED",
                  "NO_ACCEPTED_APPROVAL_OR_DURABLE_REVOCATION_STATE"}
         for k in sorted(leaves):
             link=links.get(k)
@@ -277,8 +278,10 @@ class ApprovalReviewer:
              "decision_envelope_raw_sha256":sha(decision_raw),"decision_payload_raw_sha256":sha(payload),
              "decision_record_id":d["record_id"],"decision":d["decision"],"reason_code":d["reason_code"],
              "reviewer_key_ref_sha256":sha(encode(key)),
+             "core_trust_source_commit":CORE_PIN,
              "trust_review_status":t["status"],"decision_signature_status":"VERIFIED_AGAINST_SUPPLIED_REVIEW_KEY",
              "clock_status":"SUPPLIED_BOUNDS_ONLY_NOT_QUALIFIED",
+             "supplied_utc_bounds_s":{"lower":clock.utc_lower_s,"upper":clock.utc_upper_s},
              "binding_metadata_status":"not_supplied" if not links else
                  "complete_declared_links" if set(links)==leaves else "partial_declared_links",
              "evidence_scope":evidence_scope,"acceptance_status":"HOLD_EXTERNAL_AUTHORITY",
