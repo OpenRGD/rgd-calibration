@@ -14,7 +14,8 @@
     "transmission",
     "homing_procedure_ref",
     "samples",
-    "grants_authority"
+    "grants_authority",
+    "homing_requirement"
   ],
   "properties": {
     "schema_version": {
@@ -481,6 +482,13 @@
     },
     "grants_authority": {
       "const": false
+    },
+    "homing_requirement": {
+      "enum": [
+        "unknown",
+        "required_claim",
+        "not_required_claim"
+      ]
     }
   }
 }

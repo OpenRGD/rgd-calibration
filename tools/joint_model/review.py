@@ -136,9 +136,13 @@ class Reviewer:
         reasons={"PHYSICAL_IDENTITY_AND_FIRMWARE_UNVERIFIED","NO_METROLOGY_OR_APPLICABILITY_ACCEPTANCE",
                  "NO_SAFETY_LIMIT_OR_MOTION_AUTHORITY","TYPED_SESSION_ADOPTION_PENDING"}
         if q["encoder"] is None:reasons.add("ENCODER_CONTEXT_UNRESOLVED")
+        if q["homing_requirement"]=="unknown" or (q["homing_requirement"]=="required_claim" and q["homing_procedure_ref"] is None):
+            reasons.add("HOMING_REQUIREMENT_OR_PROCEDURE_UNRESOLVED")
         if q["transmission"] is None or q["transmission"]["kind"]!="independent_single_axis":
             reasons.add("TRANSMISSION_RELATION_UNRESOLVED")
         if any(s["uncertainty"]["kind"]=="unknown" for s in seen.values()):reasons.add("UNKNOWN_UNCERTAINTY")
+        if q["joint_kind"]=="CONTINUOUS" and any(k.startswith("joint.observed_range_") for k in seen):
+            reasons.add("CONTINUOUS_COORDINATE_OBSERVED_WINDOW_NOT_LIMIT")
         fc=self.resolver.fc;sc=self.resolver.sc;source=self.resolver.source
         # Snapshot once, use the actual owner resolver on its private stable
         # copy, then bind description through actual Core document verifier.
@@ -150,6 +154,7 @@ class Reviewer:
                     "OWNER_AUTHORITY_OVERCLAIM")
             status="unresolved";scope="unresolved"
             if resolution["source_status"]=="BOUND_TO_EXACT_ROOT":
+                if resolution["review_status"]!="SCOPED_RESOLVED":reasons.add("OWNER_SOURCE_REVIEW_GAPS_RETAINED")
                 doc=fc.document(resolution["core_review"]["source_conformance"],spec,sc.DESCRIPTION)
                 require(doc is not None,"DESCRIPTION_UNAVAILABLE")
                 desc,_=doc
