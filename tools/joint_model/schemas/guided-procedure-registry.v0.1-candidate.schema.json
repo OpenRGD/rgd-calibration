@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:guided-procedure-registry:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_id",
+    "status",
+    "owner_pins",
+    "session_profile",
+    "physical_execution",
+    "roles",
+    "procedures",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.guided-procedure-registry.v0.1-candidate"
+    },
+    "registry_id": {
+      "const": "CAL_GUIDED_PROCEDURES_REVIEW_V0_1"
+    },
+    "status": {
+      "const": "non_normative"
+    },
+    "owner_pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cal_typed_sessions",
+        "cal_joint_model",
+        "cal_corrections",
+        "core_foundation",
+        "evol",
+        "history",
+        "proprioception_review",
+        "ri_delivery_review",
+        "periph_interface_review"
+      ],
+      "properties": {
+        "cal_typed_sessions": {
+          "const": "0403841db42af4b08a69635eb559ee44a8e2d71c"
+        },
+        "cal_joint_model": {
+          "const": "24fc143c8d962dfbfe57233788d70c70f89962dc"
+        },
+        "cal_corrections": {
+          "const": "48cadac996ebc823fee71d9fc42850f848c03e61"
+        },
+        "core_foundation": {
+          "const": "06fd57f37b7dd810734873608e694e105258e0e0"
+        },
+        "evol": {
+          "const": "74256e7b4e675f437d79a011a5ea04fd441aec01"
+        },
+        "history": {
+          "const": "e793d29ea51b95635ed052e55feb88a56853bf34"
+        },
+        "proprioception_review": {
+          "const": "1649caac6c9f263cd7f9a89934f9b2302f3aa33b"
+        },
+        "ri_delivery_review": {
+          "const": "3430f4c8267fb0879c4f69692479325d869b3741"
+        },
+        "periph_interface_review": {
+          "const": "f63436682dcadc9874d72a373b546570945a51ba"
+        }
+      }
+    },
+    "session_profile": {
+      "const": "cal.joint-session-manifest.v0.2-candidate"
+    },
+    "physical_execution": {
+      "const": "HOLD"
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "purpose",
+          "origins",
+          "physical_origin_verified"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "method_context",
+              "saved_reference_record",
+              "native_encoder_observation",
+              "joint_coordinate_observation",
+              "response_observation",
+              "electrical_observation",
+              "observed_sample_spacing",
+              "response_hypothesis",
+              "independent_reference",
+              "replay_record"
+            ]
+          },
+          "purpose": {
+            "enum": [
+              "estimation",
+              "validation"
+            ]
+          },
+          "origins": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "physical_sensor",
+                "human_measurement",
+                "simulation",
+                "nominal_model",
+                "derived",
+                "unknown"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true
+          },
+          "physical_origin_verified": {
+            "const": false
+          }
+        }
+      },
+      "minItems": 10,
+      "maxItems": 10,
+      "uniqueItems": true
+    },
+    "procedures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "procedure_id",
+          "version",
+          "title",
+          "output_families",
+          "acquisition_class",
+          "session_modes",
+          "required_context",
+          "allowed_evidence_roles",
+          "required_estimation_roles",
+          "required_validation_method",
+          "required_validation_roles",
+          "gate_refs",
+          "question",
+          "physical_execution",
+          "recording_scope",
+          "failure_disposition",
+          "grants_authority"
+        ],
+        "properties": {
+          "procedure_id": {
+            "enum": [
+              "CAL-PROC-INSPECT-01",
+              "CAL-PROC-ENCODER-01",
+              "CAL-PROC-DATUM-01",
+              "CAL-PROC-SAVED-01",
+              "CAL-PROC-TRANSMISSION-01",
+              "CAL-PROC-EFFICIENCY-01",
+              "CAL-PROC-RANGE-01",
+              "CAL-PROC-HYSTERESIS-01",
+              "CAL-PROC-FRICTION-01",
+              "CAL-PROC-COMPLIANCE-01",
+              "CAL-PROC-ACTUATOR-01",
+              "CAL-PROC-ELECTRICAL-01"
+            ]
+          },
+          "version": {
+            "const": "0.1.0-candidate"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "output_families": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "joint.zero_offset",
+                "joint.mechanical_zero",
+                "joint.kinematic_zero",
+                "joint.initial_reference",
+                "joint.safe_rest_reference",
+                "encoder.zero_native",
+                "encoder.counts_per_unit",
+                "encoder.direction",
+                "joint.backlash",
+                "joint.hysteresis_width",
+                "joint.observed_range_lower",
+                "joint.observed_range_upper",
+                "transmission.output_per_input",
+                "transmission.direction",
+                "transmission.efficiency",
+                "dynamics.friction_factor",
+                "dynamics.damping_factor",
+                "dynamics.coulomb_friction",
+                "dynamics.viscous_friction",
+                "dynamics.damping",
+                "dynamics.stiffness",
+                "dynamics.compliance",
+                "dynamics.reflected_inertia",
+                "actuator.rotor_inertia",
+                "actuator.effort_constant",
+                "actuator.phase_resistance",
+                "actuator.phase_inductance"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 27,
+            "uniqueItems": true
+          },
+          "acquisition_class": {
+            "enum": [
+              "offline_metadata_only",
+              "stored_observation_review",
+              "independent_physical_reference_required",
+              "active_method_not_defined"
+            ]
+          },
+          "session_modes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "guided",
+                "synthetic"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "required_context": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "actuator",
+                "encoder",
+                "independent_transmission"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "allowed_evidence_roles": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "method_context",
+                "saved_reference_record",
+                "native_encoder_observation",
+                "joint_coordinate_observation",
+                "response_observation",
+                "electrical_observation",
+                "observed_sample_spacing",
+                "response_hypothesis",
+                "independent_reference",
+                "replay_record"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "required_estimation_roles": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "method_context",
+                "saved_reference_record",
+                "native_encoder_observation",
+                "joint_coordinate_observation",
+                "response_observation",
+                "electrical_observation",
+                "observed_sample_spacing",
+                "response_hypothesis",
+                "independent_reference",
+                "replay_record"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "required_validation_method": {
+            "enum": [
+              "independent_reference",
+              "schema_review"
+            ]
+          },
+          "required_validation_roles": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "method_context",
+                "saved_reference_record",
+                "native_encoder_observation",
+                "joint_coordinate_observation",
+                "response_observation",
+                "electrical_observation",
+                "observed_sample_spacing",
+                "response_hypothesis",
+                "independent_reference",
+                "replay_record"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "gate_refs": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "exact_source_instance_asbuilt_and_coordinate",
+                "owner_admitted_evidence_and_subject",
+                "qualified_time_and_conditions",
+                "independent_metrology_and_applicability",
+                "owner_approval_and_commit"
+              ]
+            },
+            "minItems": 5,
+            "maxItems": 5,
+            "uniqueItems": true
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "physical_execution": {
+            "const": "HOLD"
+          },
+          "recording_scope": {
+            "const": "offline_supplied_metadata_only"
+          },
+          "failure_disposition": {
+            "const": "review_required_no_projection_or_application"
+          },
+          "grants_authority": {
+            "const": false
+          }
+        }
+      },
+      "minItems": 12,
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grants_authority",
+        "device_access",
+        "physical_execution_authorized",
+        "procedure_execution_enabled",
+        "approval_accepted"
+      ],
+      "properties": {
+        "grants_authority": {
+          "const": false
+        },
+        "device_access": {
+          "const": false
+        },
+        "physical_execution_authorized": {
+          "const": false
+        },
+        "procedure_execution_enabled": {
+          "const": false
+        },
+        "approval_accepted": {
+          "const": false
+        }
+      }
+    }
+  }
+}
