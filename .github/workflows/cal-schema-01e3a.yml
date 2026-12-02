@@ -1,0 +1,84 @@
+name: CAL-SCHEMA-01E.3A guided procedure registry
+on:
+  pull_request:
+    paths:
+      - 'tools/joint_model/procedure_registry.py'
+      - 'tools/joint_model/schemas/*procedure*'
+      - 'docs/compatibility/cal-guided-procedures*'
+      - 'tests/test_cal_procedure_registry.py'
+      - 'docs/CAL_SCHEMA_01E3A_PROCEDURES.md'
+      - '.github/workflows/cal-schema-01e3a.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/joint_model/procedure_registry.py'
+      - 'tools/joint_model/schemas/*procedure*'
+      - 'docs/compatibility/cal-guided-procedures*'
+      - 'tests/test_cal_procedure_registry.py'
+      - 'docs/CAL_SCHEMA_01E3A_PROCEDURES.md'
+      - '.github/workflows/cal-schema-01e3a.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-model:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CAL_01D2_HISTORY: ${{ github.workspace }}/_schema01e3a/history
+      EVOL_CORE_CHECKOUT: ${{ github.workspace }}/_schema01e3a/core
+      CAL_01E1_EVOL: ${{ github.workspace }}/_schema01e3a/evol
+      CAL_01E1_STANDARD: ${{ github.workspace }}/_schema01e3a/standard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 06fd57f37b7dd810734873608e694e105258e0e0
+          path: _schema01e3a/core
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 74256e7b4e675f437d79a011a5ea04fd441aec01
+          path: _schema01e3a/evol
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: afe1a831b950a4e6560f0285a0103fc4eaa343b7
+          path: _schema01e3a/standard
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: e793d29ea51b95635ed052e55feb88a56853bf34
+          path: _schema01e3a/history
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e _schema01e3a/core 'jsonschema==4.23.0'
+      - name: Actual procedure registry and typed-session conformance
+        run: |
+          python -B -m unittest discover -s tests -p test_cal_procedure_registry.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_procedure_registry.py -v
+          python -B -m unittest discover -s tests -p test_cal_joint_typed_session.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_joint_typed_session.py -v
+          python -B -m unittest discover -s tests -p test_cal_joint_correction.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_joint_correction.py -v
+          python -B -m unittest discover -s tests -p test_cal_joint_model.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_joint_model.py -v
+      - name: Original owner and CAL candidate regression
+        run: |
+          python -B _schema01e3a/evol/contracts/evolution/v0.2.0/foundation_conformance.py
+          python -B -m unittest discover -s tests -p test_cal_session_review.py -v
+          python -B -m unittest discover -s tests -p test_cal_parameter_register.py -v
+          python -B -m unittest discover -s tests -p test_scoped_twin_comparison.py -v

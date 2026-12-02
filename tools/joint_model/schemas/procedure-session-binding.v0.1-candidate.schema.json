@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:procedure-session-binding:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "procedure_id",
+    "registry_raw_sha256",
+    "manifest_raw_sha256",
+    "event_raw_sha256",
+    "evidence_roles",
+    "grants_authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.procedure-session-binding.v0.1-candidate"
+    },
+    "procedure_id": {
+      "enum": [
+        "CAL-PROC-INSPECT-01",
+        "CAL-PROC-ENCODER-01",
+        "CAL-PROC-DATUM-01",
+        "CAL-PROC-SAVED-01",
+        "CAL-PROC-TRANSMISSION-01",
+        "CAL-PROC-EFFICIENCY-01",
+        "CAL-PROC-RANGE-01",
+        "CAL-PROC-HYSTERESIS-01",
+        "CAL-PROC-FRICTION-01",
+        "CAL-PROC-COMPLIANCE-01",
+        "CAL-PROC-ACTUATOR-01",
+        "CAL-PROC-ELECTRICAL-01"
+      ]
+    },
+    "registry_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "manifest_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "event_raw_sha256": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "maxItems": 512,
+      "uniqueItems": true
+    },
+    "evidence_roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_event",
+          "role"
+        ],
+        "properties": {
+          "evidence_event": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "raw_sha256"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+              },
+              "raw_sha256": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+              }
+            }
+          },
+          "role": {
+            "enum": [
+              "method_context",
+              "saved_reference_record",
+              "native_encoder_observation",
+              "joint_coordinate_observation",
+              "response_observation",
+              "electrical_observation",
+              "observed_sample_spacing",
+              "response_hypothesis",
+              "independent_reference",
+              "replay_record"
+            ]
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 128,
+      "uniqueItems": true
+    },
+    "grants_authority": {
+      "const": false
+    }
+  }
+}

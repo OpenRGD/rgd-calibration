@@ -1,0 +1,660 @@
+{
+  "schema_version": "cal.guided-procedure-registry.v0.1-candidate",
+  "registry_id": "CAL_GUIDED_PROCEDURES_REVIEW_V0_1",
+  "status": "non_normative",
+  "owner_pins": {
+    "cal_typed_sessions": "0403841db42af4b08a69635eb559ee44a8e2d71c",
+    "cal_joint_model": "24fc143c8d962dfbfe57233788d70c70f89962dc",
+    "cal_corrections": "48cadac996ebc823fee71d9fc42850f848c03e61",
+    "core_foundation": "06fd57f37b7dd810734873608e694e105258e0e0",
+    "evol": "74256e7b4e675f437d79a011a5ea04fd441aec01",
+    "history": "e793d29ea51b95635ed052e55feb88a56853bf34",
+    "proprioception_review": "1649caac6c9f263cd7f9a89934f9b2302f3aa33b",
+    "ri_delivery_review": "3430f4c8267fb0879c4f69692479325d869b3741",
+    "periph_interface_review": "f63436682dcadc9874d72a373b546570945a51ba"
+  },
+  "session_profile": "cal.joint-session-manifest.v0.2-candidate",
+  "physical_execution": "HOLD",
+  "roles": [
+    {
+      "role": "method_context",
+      "purpose": "estimation",
+      "origins": [
+        "nominal_model",
+        "human_measurement",
+        "derived",
+        "simulation",
+        "unknown"
+      ],
+      "physical_origin_verified": false
+    },
+    {
+      "role": "saved_reference_record",
+      "purpose": "estimation",
+      "origins": [
+        "nominal_model",
+        "human_measurement",
+        "derived",
+        "simulation",
+        "unknown"
+      ],
+      "physical_origin_verified": false
+    },
+    {
+      "role": "native_encoder_observation",
+      "purpose": "estimation",
+      "origins": [
+        "physical_sensor",
+        "human_measurement",
+        "simulation",
+        "unknown"
+      ],
+      "physical_origin_verified": false
+    },
+    {
+      "role": "joint_coordinate_observation",
+      "purpose": "estimation",
+      "origins": [
+        "physical_sensor",
+        "human_measurement",
+        "simulation",
+        "unknown"
+      ],
+      "physical_origin_verified": false
+    },
+    {
+      "role": "response_observation",
+      "purpose": "estimation",
+      "origins": [
+        "physical_sensor",
+        "human_measurement",
+        "simulation",
+        "unknown"
+      ],
+      "physical_origin_verified": false
+    },
+    {
+      "role": "electrical_observation",
+      "purpose": "estimation",
+      "origins": [
+        "physical_sensor",
+        "human_measurement",
+        "simulation",
+        "unknown"
+      ],
+      "physical_origin_verified": false
+    },
+    {
+      "role": "observed_sample_spacing",
+      "purpose": "estimation",
+      "origins": [
+        "derived",
+        "simulation",
+        "unknown"
+      ],
+      "physical_origin_verified": false
+    },
+    {
+      "role": "response_hypothesis",
+      "purpose": "estimation",
+      "origins": [
+        "derived",
+        "simulation",
+        "unknown"
+      ],
+      "physical_origin_verified": false
+    },
+    {
+      "role": "independent_reference",
+      "purpose": "validation",
+      "origins": [
+        "physical_sensor",
+        "human_measurement",
+        "simulation"
+      ],
+      "physical_origin_verified": false
+    },
+    {
+      "role": "replay_record",
+      "purpose": "validation",
+      "origins": [
+        "derived",
+        "simulation",
+        "unknown"
+      ],
+      "physical_origin_verified": false
+    }
+  ],
+  "procedures": [
+    {
+      "procedure_id": "CAL-PROC-INSPECT-01",
+      "version": "0.1.0-candidate",
+      "title": "Declared joint and component inventory",
+      "output_families": [],
+      "acquisition_class": "offline_metadata_only",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [],
+      "allowed_evidence_roles": [
+        "method_context",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis"
+      ],
+      "required_estimation_roles": [],
+      "required_validation_method": "schema_review",
+      "required_validation_roles": [],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "Which declared joint, actuator, encoder and conditions are available? Inventory only; never a terminal calibration candidate.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    },
+    {
+      "procedure_id": "CAL-PROC-ENCODER-01",
+      "version": "0.1.0-candidate",
+      "title": "Native encoder reference, scale and direction",
+      "output_families": [
+        "encoder.zero_native",
+        "encoder.counts_per_unit",
+        "encoder.direction"
+      ],
+      "acquisition_class": "independent_physical_reference_required",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [
+        "encoder"
+      ],
+      "allowed_evidence_roles": [
+        "independent_reference",
+        "method_context",
+        "native_encoder_observation",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis"
+      ],
+      "required_estimation_roles": [
+        "native_encoder_observation",
+        "method_context"
+      ],
+      "required_validation_method": "independent_reference",
+      "required_validation_roles": [
+        "independent_reference"
+      ],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "What native representation, reference and sensed coordinate are evidenced? Observed sample spacing is a supplementary statistic, never native resolution.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    },
+    {
+      "procedure_id": "CAL-PROC-DATUM-01",
+      "version": "0.1.0-candidate",
+      "title": "Mechanical and kinematic datum",
+      "output_families": [
+        "joint.zero_offset",
+        "joint.mechanical_zero",
+        "joint.kinematic_zero"
+      ],
+      "acquisition_class": "independent_physical_reference_required",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [],
+      "allowed_evidence_roles": [
+        "independent_reference",
+        "joint_coordinate_observation",
+        "method_context",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis"
+      ],
+      "required_estimation_roles": [
+        "joint_coordinate_observation",
+        "method_context"
+      ],
+      "required_validation_method": "independent_reference",
+      "required_validation_roles": [
+        "independent_reference"
+      ],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "Which mechanical and kinematic datum and coordinate convention support the reference? No assumed zero or homing instruction.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    },
+    {
+      "procedure_id": "CAL-PROC-SAVED-01",
+      "version": "0.1.0-candidate",
+      "title": "Saved initial and rest reference",
+      "output_families": [
+        "joint.initial_reference",
+        "joint.safe_rest_reference"
+      ],
+      "acquisition_class": "offline_metadata_only",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [],
+      "allowed_evidence_roles": [
+        "method_context",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis",
+        "saved_reference_record"
+      ],
+      "required_estimation_roles": [
+        "saved_reference_record",
+        "method_context"
+      ],
+      "required_validation_method": "schema_review",
+      "required_validation_roles": [],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "Which previously declared reference is documented? No current pose, trajectory or safe-rest acceptance.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    },
+    {
+      "procedure_id": "CAL-PROC-TRANSMISSION-01",
+      "version": "0.1.0-candidate",
+      "title": "Independent input/output relation",
+      "output_families": [
+        "transmission.output_per_input",
+        "transmission.direction"
+      ],
+      "acquisition_class": "independent_physical_reference_required",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [
+        "actuator",
+        "encoder",
+        "independent_transmission"
+      ],
+      "allowed_evidence_roles": [
+        "independent_reference",
+        "joint_coordinate_observation",
+        "method_context",
+        "native_encoder_observation",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis"
+      ],
+      "required_estimation_roles": [
+        "native_encoder_observation",
+        "joint_coordinate_observation",
+        "method_context"
+      ],
+      "required_validation_method": "independent_reference",
+      "required_validation_roles": [
+        "independent_reference"
+      ],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "Which separately identified input and output observations establish ratio convention and sign? No assumed vendor inverse, no coupled scalar reduction.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    },
+    {
+      "procedure_id": "CAL-PROC-EFFICIENCY-01",
+      "version": "0.1.0-candidate",
+      "title": "Transmission efficiency",
+      "output_families": [
+        "transmission.efficiency"
+      ],
+      "acquisition_class": "active_method_not_defined",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [
+        "actuator",
+        "independent_transmission"
+      ],
+      "allowed_evidence_roles": [
+        "independent_reference",
+        "method_context",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis",
+        "response_observation"
+      ],
+      "required_estimation_roles": [
+        "response_observation",
+        "method_context"
+      ],
+      "required_validation_method": "independent_reference",
+      "required_validation_roles": [
+        "independent_reference"
+      ],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "Which load, speed, direction and input/output work model would establish an estimate? No excitation or efficiency inferred from ratio.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    },
+    {
+      "procedure_id": "CAL-PROC-RANGE-01",
+      "version": "0.1.0-candidate",
+      "title": "Observed coordinate interval",
+      "output_families": [
+        "joint.observed_range_lower",
+        "joint.observed_range_upper"
+      ],
+      "acquisition_class": "stored_observation_review",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [],
+      "allowed_evidence_roles": [
+        "independent_reference",
+        "joint_coordinate_observation",
+        "method_context",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis"
+      ],
+      "required_estimation_roles": [
+        "joint_coordinate_observation",
+        "method_context"
+      ],
+      "required_validation_method": "independent_reference",
+      "required_validation_roles": [
+        "independent_reference"
+      ],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "What interval is covered by supplied observations at exact declared conditions? Not mechanical stop, operational corridor, safe envelope or permission to explore.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    },
+    {
+      "procedure_id": "CAL-PROC-HYSTERESIS-01",
+      "version": "0.1.0-candidate",
+      "title": "Backlash and hysteresis review",
+      "output_families": [
+        "joint.backlash",
+        "joint.hysteresis_width"
+      ],
+      "acquisition_class": "active_method_not_defined",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [],
+      "allowed_evidence_roles": [
+        "independent_reference",
+        "method_context",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis",
+        "response_observation"
+      ],
+      "required_estimation_roles": [
+        "response_observation",
+        "method_context"
+      ],
+      "required_validation_method": "independent_reference",
+      "required_validation_roles": [
+        "independent_reference"
+      ],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "Which context-bound directional response data and separately defined method could support backlash or hysteresis? Deadband and response hypotheses alone are insufficient.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    },
+    {
+      "procedure_id": "CAL-PROC-FRICTION-01",
+      "version": "0.1.0-candidate",
+      "title": "Friction and damping coefficients",
+      "output_families": [
+        "dynamics.friction_factor",
+        "dynamics.damping_factor",
+        "dynamics.coulomb_friction",
+        "dynamics.viscous_friction",
+        "dynamics.damping"
+      ],
+      "acquisition_class": "active_method_not_defined",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [],
+      "allowed_evidence_roles": [
+        "independent_reference",
+        "method_context",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis",
+        "response_observation"
+      ],
+      "required_estimation_roles": [
+        "response_observation",
+        "method_context"
+      ],
+      "required_validation_method": "independent_reference",
+      "required_validation_roles": [
+        "independent_reference"
+      ],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "Which identified coefficient, conditions and independent reference support a physical estimate or factor? No tuning, global factor or controller gains.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    },
+    {
+      "procedure_id": "CAL-PROC-COMPLIANCE-01",
+      "version": "0.1.0-candidate",
+      "title": "Stiffness, compliance and reflected inertia",
+      "output_families": [
+        "dynamics.stiffness",
+        "dynamics.compliance",
+        "dynamics.reflected_inertia"
+      ],
+      "acquisition_class": "active_method_not_defined",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [],
+      "allowed_evidence_roles": [
+        "independent_reference",
+        "method_context",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis",
+        "response_observation"
+      ],
+      "required_estimation_roles": [
+        "response_observation",
+        "method_context"
+      ],
+      "required_validation_method": "independent_reference",
+      "required_validation_roles": [
+        "independent_reference"
+      ],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "Which coordinate, load/response model and uncertainty support the estimate? No forced displacement, inferred reciprocal, or motion instruction.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    },
+    {
+      "procedure_id": "CAL-PROC-ACTUATOR-01",
+      "version": "0.1.0-candidate",
+      "title": "Actuator inertia and effort/current relation",
+      "output_families": [
+        "actuator.rotor_inertia",
+        "actuator.effort_constant"
+      ],
+      "acquisition_class": "active_method_not_defined",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [
+        "actuator"
+      ],
+      "allowed_evidence_roles": [
+        "independent_reference",
+        "method_context",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis",
+        "response_observation"
+      ],
+      "required_estimation_roles": [
+        "response_observation",
+        "method_context"
+      ],
+      "required_validation_method": "independent_reference",
+      "required_validation_roles": [
+        "independent_reference"
+      ],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "Which identified input coordinate, actuator/firmware and independent measurement method support the estimate? No drive command or effort limit.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    },
+    {
+      "procedure_id": "CAL-PROC-ELECTRICAL-01",
+      "version": "0.1.0-candidate",
+      "title": "Actuator phase resistance and inductance",
+      "output_families": [
+        "actuator.phase_resistance",
+        "actuator.phase_inductance"
+      ],
+      "acquisition_class": "active_method_not_defined",
+      "session_modes": [
+        "guided",
+        "synthetic"
+      ],
+      "required_context": [
+        "actuator"
+      ],
+      "allowed_evidence_roles": [
+        "electrical_observation",
+        "independent_reference",
+        "method_context",
+        "observed_sample_spacing",
+        "replay_record",
+        "response_hypothesis"
+      ],
+      "required_estimation_roles": [
+        "electrical_observation",
+        "method_context"
+      ],
+      "required_validation_method": "independent_reference",
+      "required_validation_roles": [
+        "independent_reference"
+      ],
+      "gate_refs": [
+        "exact_source_instance_asbuilt_and_coordinate",
+        "owner_admitted_evidence_and_subject",
+        "qualified_time_and_conditions",
+        "independent_metrology_and_applicability",
+        "owner_approval_and_commit"
+      ],
+      "question": "Which separately reviewed electrical measurement basis and conditions support the estimate? No electrical excitation, wiring or firmware operation.",
+      "physical_execution": "HOLD",
+      "recording_scope": "offline_supplied_metadata_only",
+      "failure_disposition": "review_required_no_projection_or_application",
+      "grants_authority": false
+    }
+  ],
+  "authority": {
+    "grants_authority": false,
+    "device_access": false,
+    "physical_execution_authorized": false,
+    "procedure_execution_enabled": false,
+    "approval_accepted": false
+  }
+}

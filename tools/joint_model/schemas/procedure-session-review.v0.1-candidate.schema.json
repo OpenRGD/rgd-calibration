@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:procedure-session-review:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "binding_raw_sha256",
+    "registry_raw_sha256",
+    "procedure_id",
+    "manifest_raw_sha256",
+    "event_raw_sha256",
+    "typed_session_review_sha256",
+    "phase",
+    "source_status",
+    "acquisition_class",
+    "physical_execution",
+    "coverage_status",
+    "unassigned_evidence",
+    "estimates",
+    "review_status",
+    "reasons",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.procedure-session-review.v0.1-candidate"
+    },
+    "binding_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "registry_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "procedure_id": {
+      "enum": [
+        "CAL-PROC-INSPECT-01",
+        "CAL-PROC-ENCODER-01",
+        "CAL-PROC-DATUM-01",
+        "CAL-PROC-SAVED-01",
+        "CAL-PROC-TRANSMISSION-01",
+        "CAL-PROC-EFFICIENCY-01",
+        "CAL-PROC-RANGE-01",
+        "CAL-PROC-HYSTERESIS-01",
+        "CAL-PROC-FRICTION-01",
+        "CAL-PROC-COMPLIANCE-01",
+        "CAL-PROC-ACTUATOR-01",
+        "CAL-PROC-ELECTRICAL-01"
+      ]
+    },
+    "manifest_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "event_raw_sha256": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "maxItems": 512,
+      "uniqueItems": true
+    },
+    "typed_session_review_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "phase": {
+      "enum": [
+        "declared",
+        "inspected",
+        "measuring",
+        "estimating",
+        "validating",
+        "candidate_recorded",
+        "cancelled",
+        "aborted",
+        "failed"
+      ]
+    },
+    "source_status": {
+      "enum": [
+        "exact_declared_root_and_joint",
+        "unresolved",
+        "withheld_for_review"
+      ]
+    },
+    "acquisition_class": {
+      "enum": [
+        "offline_metadata_only",
+        "stored_observation_review",
+        "independent_physical_reference_required",
+        "active_method_not_defined"
+      ]
+    },
+    "physical_execution": {
+      "const": "HOLD"
+    },
+    "coverage_status": {
+      "enum": [
+        "inspection_or_prefix_only",
+        "declared_role_coverage_only",
+        "incomplete_declared_coverage",
+        "withheld_for_review",
+        "source_unresolved"
+      ]
+    },
+    "unassigned_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "raw_sha256"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+          },
+          "raw_sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 128,
+      "uniqueItems": true
+    },
+    "estimates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "estimate_event",
+          "family_id",
+          "missing_estimation_roles",
+          "validation_method_declared",
+          "missing_validation_roles",
+          "role_digest_conflict"
+        ],
+        "properties": {
+          "estimate_event": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "raw_sha256"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+              },
+              "raw_sha256": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+              }
+            }
+          },
+          "family_id": {
+            "enum": [
+              "joint.zero_offset",
+              "joint.mechanical_zero",
+              "joint.kinematic_zero",
+              "joint.initial_reference",
+              "joint.safe_rest_reference",
+              "encoder.zero_native",
+              "encoder.counts_per_unit",
+              "encoder.direction",
+              "joint.backlash",
+              "joint.hysteresis_width",
+              "joint.observed_range_lower",
+              "joint.observed_range_upper",
+              "transmission.output_per_input",
+              "transmission.direction",
+              "transmission.efficiency",
+              "dynamics.friction_factor",
+              "dynamics.damping_factor",
+              "dynamics.coulomb_friction",
+              "dynamics.viscous_friction",
+              "dynamics.damping",
+              "dynamics.stiffness",
+              "dynamics.compliance",
+              "dynamics.reflected_inertia",
+              "actuator.rotor_inertia",
+              "actuator.effort_constant",
+              "actuator.phase_resistance",
+              "actuator.phase_inductance"
+            ]
+          },
+          "missing_estimation_roles": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "method_context",
+                "saved_reference_record",
+                "native_encoder_observation",
+                "joint_coordinate_observation",
+                "response_observation",
+                "electrical_observation",
+                "observed_sample_spacing",
+                "response_hypothesis",
+                "independent_reference",
+                "replay_record"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "validation_method_declared": {
+            "type": "boolean"
+          },
+          "missing_validation_roles": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "method_context",
+                "saved_reference_record",
+                "native_encoder_observation",
+                "joint_coordinate_observation",
+                "response_observation",
+                "electrical_observation",
+                "observed_sample_spacing",
+                "response_hypothesis",
+                "independent_reference",
+                "replay_record"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "role_digest_conflict": {
+            "type": "boolean"
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 27,
+      "uniqueItems": true
+    },
+    "review_status": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grants_authority",
+        "source_verified",
+        "historical_subject_verified",
+        "physical_identity_verified",
+        "evidence_origin_verified",
+        "time_qualified",
+        "availability_verified",
+        "procedure_execution_enabled",
+        "physical_execution_authorized",
+        "metrology_certified",
+        "applicability_verified",
+        "safe_limits_verified",
+        "native_encoder_resolution_verified",
+        "approval_accepted",
+        "profile_committed",
+        "actuation_enabled"
+      ],
+      "properties": {
+        "grants_authority": {
+          "const": false
+        },
+        "source_verified": {
+          "const": false
+        },
+        "historical_subject_verified": {
+          "const": false
+        },
+        "physical_identity_verified": {
+          "const": false
+        },
+        "evidence_origin_verified": {
+          "const": false
+        },
+        "time_qualified": {
+          "const": false
+        },
+        "availability_verified": {
+          "const": false
+        },
+        "procedure_execution_enabled": {
+          "const": false
+        },
+        "physical_execution_authorized": {
+          "const": false
+        },
+        "metrology_certified": {
+          "const": false
+        },
+        "applicability_verified": {
+          "const": false
+        },
+        "safe_limits_verified": {
+          "const": false
+        },
+        "native_encoder_resolution_verified": {
+          "const": false
+        },
+        "approval_accepted": {
+          "const": false
+        },
+        "profile_committed": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        }
+      }
+    }
+  }
+}

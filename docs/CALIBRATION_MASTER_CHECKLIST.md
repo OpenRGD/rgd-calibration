@@ -194,8 +194,12 @@ A merged candidate **does not** turn RI's independent [Draft PR #4](https://gith
 - [ ] 01D.3C: Immutable commit/recovery and Core RGD manifest integration, durable lifecycle and cross-model review.
 - [x] 01E.1: [Joint and actuator parameter model](CAL_SCHEMA_01E1_JOINT_MODEL.md), #26 merged after 17/17 CI; owner adoption pending.
 - [x] 01E.2A: [Exact nominal and typed scalar correction reconciliation, legacy session bridge](CAL_SCHEMA_01E2_CORRECTIONS.md), #27 merged after 18/18 CI; candidate only.
-- [ ] 01E.2B: [Shared units and versioned joint session review](CAL_SCHEMA_01E2B_TYPED_SESSIONS.md); exact candidate CI, Core vocabulary and independent consumer adoption pending.
-- [ ] 01E.3: Guided non-actuating procedures and independent validation, owner review; no operational application.
+- [x] 01E.2B: [Shared units and versioned joint session review](CAL_SCHEMA_01E2B_TYPED_SESSIONS.md), #28 merged after 20/20 CI; Core vocabulary and consumer adoption pending.
+- [ ] 01E.3A: [Guided procedure registry and exact session role coverage](CAL_SCHEMA_01E3A_PROCEDURES.md); candidate CI, all physical execution HOLD.
+- [ ] 01E.3B: Owner-admitted passive observation and independent reference binding.
+- [ ] 01E.3C: Independent procedure method, uncertainty and validation conformance.
+- [ ] 01E.3D: Versioned Calibration Studio candidate integration.
+- [ ] 01E.3E: Actual non-actuating robot pilot, only after explicit owner and physical acceptance.
 - [ ] 01F–01H: Multisensor families, compatibility and normative Core review.
 
 ## P1 — CAL-0.3A: Guided Session & typed metrology contracts
