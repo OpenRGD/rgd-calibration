@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:shared-units-review:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_id",
+    "status",
+    "basis",
+    "dimension_order",
+    "semantic_order",
+    "units"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0-candidate"
+    },
+    "registry_id": {
+      "const": "OPENRGD_QUANTITY_UNITS_REVIEW_V0_1"
+    },
+    "status": {
+      "const": "proposed_for_core_owner_review"
+    },
+    "basis": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "dimension_order": {
+      "const": [
+        "mass",
+        "length",
+        "time",
+        "current",
+        "temperature"
+      ]
+    },
+    "semantic_order": {
+      "const": [
+        "plane_angle",
+        "native_count",
+        "image_pixel"
+      ]
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "symbol",
+          "si_exponents",
+          "semantic_exponents",
+          "quantity_role",
+          "legacy_metrology",
+          "joint_scalar",
+          "conversion"
+        ],
+        "properties": {
+          "symbol": {
+            "enum": [
+              "1",
+              "H",
+              "Hz",
+              "K",
+              "N",
+              "N*m",
+              "N*m*s/rad",
+              "N*m/A",
+              "N*m/rad",
+              "N*s/m",
+              "N/A",
+              "N/m",
+              "count",
+              "count/m",
+              "count/rad",
+              "deg",
+              "kg",
+              "kg*m^2",
+              "m",
+              "m/N",
+              "m/m",
+              "m/rad",
+              "m/s^2",
+              "mm",
+              "ms",
+              "ns",
+              "ohm",
+              "px",
+              "rad",
+              "rad/(N*m)",
+              "rad/m",
+              "rad/rad",
+              "rad/s",
+              "s"
+            ]
+          },
+          "si_exponents": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mass",
+              "length",
+              "time",
+              "current",
+              "temperature"
+            ],
+            "properties": {
+              "mass": {
+                "type": "integer",
+                "minimum": -8,
+                "maximum": 8
+              },
+              "length": {
+                "type": "integer",
+                "minimum": -8,
+                "maximum": 8
+              },
+              "time": {
+                "type": "integer",
+                "minimum": -8,
+                "maximum": 8
+              },
+              "current": {
+                "type": "integer",
+                "minimum": -8,
+                "maximum": 8
+              },
+              "temperature": {
+                "type": "integer",
+                "minimum": -8,
+                "maximum": 8
+              }
+            }
+          },
+          "semantic_exponents": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "plane_angle",
+              "native_count",
+              "image_pixel"
+            ],
+            "properties": {
+              "plane_angle": {
+                "type": "integer",
+                "minimum": -8,
+                "maximum": 8
+              },
+              "native_count": {
+                "type": "integer",
+                "minimum": -8,
+                "maximum": 8
+              },
+              "image_pixel": {
+                "type": "integer",
+                "minimum": -8,
+                "maximum": 8
+              }
+            }
+          },
+          "quantity_role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "legacy_metrology": {
+            "type": "boolean"
+          },
+          "joint_scalar": {
+            "type": "boolean"
+          },
+          "conversion": {
+            "const": "none"
+          }
+        }
+      },
+      "minItems": 34,
+      "maxItems": 34
+    }
+  }
+}

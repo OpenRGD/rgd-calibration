@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:joint-session-manifest:v0.2-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "session_id",
+    "mode",
+    "procedure_ref",
+    "procedure_version",
+    "operator_claim_ref",
+    "context",
+    "environment_ref",
+    "started_time_ref",
+    "grants_authority",
+    "joint_model_raw_sha256",
+    "as_built_raw_sha256",
+    "source_profile_raw_sha256",
+    "unit_registry_raw_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.joint-session-manifest.v0.2-candidate"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+    },
+    "mode": {
+      "enum": [
+        "guided",
+        "synthetic"
+      ]
+    },
+    "procedure_ref": {
+      "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+    },
+    "procedure_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "operator_claim_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "context": {
+      "$ref": "urn:openrgd:cal:session-manifest:v0.1-candidate#/$defs/SessionContext"
+    },
+    "environment_ref": {
+      "anyOf": [
+        {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "started_time_ref": {
+      "anyOf": [
+        {
+          "$ref": "https://openrgd.org/schemas/rgd-calibration/scoped-twin-comparison/0.1-candidate#/$defs/ArtifactRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "joint_model_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "as_built_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "source_profile_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "unit_registry_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    }
+  },
+  "title": "Joint typed session manifest (candidate, versioned)"
+}

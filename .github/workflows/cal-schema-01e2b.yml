@@ -1,0 +1,82 @@
+name: CAL-SCHEMA-01E.2B shared units and typed joint sessions
+on:
+  pull_request:
+    paths:
+      - 'tools/joint_model/**'
+      - 'docs/compatibility/cal-shared-units*'
+      - 'tools/sessions/session.py'
+      - 'tests/test_cal_joint_typed_session.py'
+      - 'docs/CAL_SCHEMA_01E2B_TYPED_SESSIONS.md'
+      - '.github/workflows/cal-schema-01e2b.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/joint_model/**'
+      - 'docs/compatibility/cal-shared-units*'
+      - 'tools/sessions/session.py'
+      - 'tests/test_cal_joint_typed_session.py'
+      - 'docs/CAL_SCHEMA_01E2B_TYPED_SESSIONS.md'
+      - '.github/workflows/cal-schema-01e2b.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-model:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CAL_01D2_HISTORY: ${{ github.workspace }}/_schema01e2b/history
+      EVOL_CORE_CHECKOUT: ${{ github.workspace }}/_schema01e2b/core
+      CAL_01E1_EVOL: ${{ github.workspace }}/_schema01e2b/evol
+      CAL_01E1_STANDARD: ${{ github.workspace }}/_schema01e2b/standard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 06fd57f37b7dd810734873608e694e105258e0e0
+          path: _schema01e2b/core
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 74256e7b4e675f437d79a011a5ea04fd441aec01
+          path: _schema01e2b/evol
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: afe1a831b950a4e6560f0285a0103fc4eaa343b7
+          path: _schema01e2b/standard
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: e793d29ea51b95635ed052e55feb88a56853bf34
+          path: _schema01e2b/history
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e _schema01e2b/core 'jsonschema==4.23.0'
+      - name: Versioned typed session and actual scoped candidate conformance
+        run: |
+          python -B -m unittest discover -s tests -p test_cal_joint_typed_session.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_joint_typed_session.py -v
+          python -B -m unittest discover -s tests -p test_cal_joint_correction.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_joint_correction.py -v
+          python -B -m unittest discover -s tests -p test_cal_joint_model.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_joint_model.py -v
+      - name: Original owner and CAL candidate regression
+        run: |
+          python -B _schema01e2b/evol/contracts/evolution/v0.2.0/foundation_conformance.py
+          python -B -m unittest discover -s tests -p test_cal_session_review.py -v
+          python -B -m unittest discover -s tests -p test_cal_parameter_register.py -v
+          python -B -m unittest discover -s tests -p test_scoped_twin_comparison.py -v

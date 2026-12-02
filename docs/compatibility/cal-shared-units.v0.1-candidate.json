@@ -1,0 +1,666 @@
+{
+  "schema_version": "0.1.0-candidate",
+  "registry_id": "OPENRGD_QUANTITY_UNITS_REVIEW_V0_1",
+  "status": "proposed_for_core_owner_review",
+  "basis": "SI dimensional exponents plus explicit semantic axes; plane angle is SI dimensionless, count and pixel are representation tags, not additional SI base dimensions. Exact unit labels and family/coordinate semantics required; no conversion from dimension equality.",
+  "dimension_order": [
+    "mass",
+    "length",
+    "time",
+    "current",
+    "temperature"
+  ],
+  "semantic_order": [
+    "plane_angle",
+    "native_count",
+    "image_pixel"
+  ],
+  "units": [
+    {
+      "symbol": "1",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "dimensionless_scalar",
+      "legacy_metrology": true,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "H",
+      "si_exponents": {
+        "mass": 1,
+        "length": 2,
+        "time": -2,
+        "current": -2,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "electrical_inductance",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "Hz",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": -1,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "frequency",
+      "legacy_metrology": true,
+      "joint_scalar": false,
+      "conversion": "none"
+    },
+    {
+      "symbol": "K",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 0,
+        "current": 0,
+        "temperature": 1
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "temperature",
+      "legacy_metrology": true,
+      "joint_scalar": false,
+      "conversion": "none"
+    },
+    {
+      "symbol": "N",
+      "si_exponents": {
+        "mass": 1,
+        "length": 1,
+        "time": -2,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "force",
+      "legacy_metrology": true,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "N*m",
+      "si_exponents": {
+        "mass": 1,
+        "length": 2,
+        "time": -2,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "torque",
+      "legacy_metrology": true,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "N*m*s/rad",
+      "si_exponents": {
+        "mass": 1,
+        "length": 2,
+        "time": -1,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": -1,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "rotary_damping_or_viscous_friction",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "N*m/A",
+      "si_exponents": {
+        "mass": 1,
+        "length": 2,
+        "time": -2,
+        "current": -1,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "rotary_effort_per_current",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "N*m/rad",
+      "si_exponents": {
+        "mass": 1,
+        "length": 2,
+        "time": -2,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": -1,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "rotary_stiffness",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "N*s/m",
+      "si_exponents": {
+        "mass": 1,
+        "length": 0,
+        "time": -1,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "linear_damping_or_viscous_friction",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "N/A",
+      "si_exponents": {
+        "mass": 1,
+        "length": 1,
+        "time": -2,
+        "current": -1,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "linear_effort_per_current",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "N/m",
+      "si_exponents": {
+        "mass": 1,
+        "length": 0,
+        "time": -2,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "linear_stiffness",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "count",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 1,
+        "image_pixel": 0
+      },
+      "quantity_role": "native_count",
+      "legacy_metrology": true,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "count/m",
+      "si_exponents": {
+        "mass": 0,
+        "length": -1,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 1,
+        "image_pixel": 0
+      },
+      "quantity_role": "encoder_scale",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "count/rad",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": -1,
+        "native_count": 1,
+        "image_pixel": 0
+      },
+      "quantity_role": "encoder_scale",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "deg",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 1,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "plane_angle",
+      "legacy_metrology": true,
+      "joint_scalar": false,
+      "conversion": "none"
+    },
+    {
+      "symbol": "kg",
+      "si_exponents": {
+        "mass": 1,
+        "length": 0,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "mass",
+      "legacy_metrology": true,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "kg*m^2",
+      "si_exponents": {
+        "mass": 1,
+        "length": 2,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "rotary_inertia",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "m",
+      "si_exponents": {
+        "mass": 0,
+        "length": 1,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "length",
+      "legacy_metrology": true,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "m/N",
+      "si_exponents": {
+        "mass": -1,
+        "length": 0,
+        "time": 2,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "linear_compliance",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "m/m",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "linear_output_per_linear_input",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "m/rad",
+      "si_exponents": {
+        "mass": 0,
+        "length": 1,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": -1,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "linear_output_per_angular_input",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "m/s^2",
+      "si_exponents": {
+        "mass": 0,
+        "length": 1,
+        "time": -2,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "linear_acceleration",
+      "legacy_metrology": true,
+      "joint_scalar": false,
+      "conversion": "none"
+    },
+    {
+      "symbol": "mm",
+      "si_exponents": {
+        "mass": 0,
+        "length": 1,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "length",
+      "legacy_metrology": true,
+      "joint_scalar": false,
+      "conversion": "none"
+    },
+    {
+      "symbol": "ms",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 1,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "duration",
+      "legacy_metrology": true,
+      "joint_scalar": false,
+      "conversion": "none"
+    },
+    {
+      "symbol": "ns",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 1,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "duration",
+      "legacy_metrology": true,
+      "joint_scalar": false,
+      "conversion": "none"
+    },
+    {
+      "symbol": "ohm",
+      "si_exponents": {
+        "mass": 1,
+        "length": 2,
+        "time": -3,
+        "current": -2,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "electrical_resistance",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "px",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 1
+      },
+      "quantity_role": "image_pixel",
+      "legacy_metrology": true,
+      "joint_scalar": false,
+      "conversion": "none"
+    },
+    {
+      "symbol": "rad",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 1,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "plane_angle",
+      "legacy_metrology": true,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "rad/(N*m)",
+      "si_exponents": {
+        "mass": -1,
+        "length": -2,
+        "time": 2,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 1,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "rotary_compliance",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "rad/m",
+      "si_exponents": {
+        "mass": 0,
+        "length": -1,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 1,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "angular_output_per_linear_input",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "rad/rad",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 0,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "angular_output_per_angular_input",
+      "legacy_metrology": false,
+      "joint_scalar": true,
+      "conversion": "none"
+    },
+    {
+      "symbol": "rad/s",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": -1,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 1,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "angular_velocity",
+      "legacy_metrology": true,
+      "joint_scalar": false,
+      "conversion": "none"
+    },
+    {
+      "symbol": "s",
+      "si_exponents": {
+        "mass": 0,
+        "length": 0,
+        "time": 1,
+        "current": 0,
+        "temperature": 0
+      },
+      "semantic_exponents": {
+        "plane_angle": 0,
+        "native_count": 0,
+        "image_pixel": 0
+      },
+      "quantity_role": "duration",
+      "legacy_metrology": true,
+      "joint_scalar": false,
+      "conversion": "none"
+    }
+  ]
+}
