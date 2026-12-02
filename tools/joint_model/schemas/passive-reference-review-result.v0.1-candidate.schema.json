@@ -1,0 +1,582 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:passive-reference-review-result:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_raw_sha256",
+    "procedure_binding_raw_sha256",
+    "procedure_review_sha256",
+    "manifest_raw_sha256",
+    "selected_estimate",
+    "procedure_id",
+    "phase",
+    "source_status",
+    "owner_pins",
+    "observations",
+    "missing_evidence_links",
+    "pair_status",
+    "pair",
+    "qualified_measurement_time",
+    "freshness",
+    "physical_execution",
+    "review_status",
+    "reasons",
+    "authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.passive-reference-review-result.v0.1-candidate"
+    },
+    "request_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "procedure_binding_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "procedure_review_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "manifest_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "selected_estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "raw_sha256"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "procedure_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+    },
+    "phase": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "source_status": {
+      "enum": [
+        "exact_declared_root_and_joint",
+        "unresolved",
+        "withheld_for_review"
+      ]
+    },
+    "owner_pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cal_position",
+        "cal_procedures",
+        "console_observation",
+        "ri_stored",
+        "ri_pairing",
+        "periph",
+        "paky01",
+        "proprio"
+      ],
+      "properties": {
+        "cal_position": {
+          "const": "292d42aab5e04392b736693233811734bffb603e"
+        },
+        "cal_procedures": {
+          "const": "640616c40a7f8a1b8c93310ee6f9212feeb83e8e"
+        },
+        "console_observation": {
+          "const": "b331dd32415eeda0d107676920a6dea91170cc4f"
+        },
+        "ri_stored": {
+          "const": "bb8a48037bd309d739b66ca36132bb2e6b288b38"
+        },
+        "ri_pairing": {
+          "const": "3430f4c8267fb0879c4f69692479325d869b3741"
+        },
+        "periph": {
+          "const": "f63436682dcadc9874d72a373b546570945a51ba"
+        },
+        "paky01": {
+          "const": "e38a82a07dc855b27dbf4acf28275b3eed3f75e6"
+        },
+        "proprio": {
+          "const": "1649caac6c9f263cd7f9a89934f9b2302f3aa33b"
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_event",
+          "role",
+          "record_kind",
+          "status",
+          "declared_artifact_sha256",
+          "inspected_artifact_sha256",
+          "source_claim_ref",
+          "coordinate_ref",
+          "frame_ref",
+          "unit",
+          "value",
+          "value_status",
+          "reference_kind",
+          "boot_claim",
+          "monotonic_tick_ns_dec",
+          "quality_claim",
+          "uncertainty",
+          "instrument_claim_sha256",
+          "method_ref_sha256"
+        ],
+        "properties": {
+          "evidence_event": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "raw_sha256"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+              },
+              "raw_sha256": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+              }
+            }
+          },
+          "role": {
+            "enum": [
+              "native_encoder_observation",
+              "joint_coordinate_observation",
+              "independent_reference"
+            ]
+          },
+          "record_kind": {
+            "enum": [
+              "legacy_cal_position",
+              "console_design_observation",
+              "independent_reference_declaration",
+              "owner_observation_unresolved"
+            ]
+          },
+          "status": {
+            "enum": [
+              "not_supplied",
+              "withheld_for_review",
+              "source_unresolved",
+              "legacy_position_claim_only",
+              "console_design_only",
+              "reference_transcription_only",
+              "owner_contract_unresolved"
+            ]
+          },
+          "declared_artifact_sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+          },
+          "inspected_artifact_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_claim_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "coordinate_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+          },
+          "frame_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "rad",
+                  "m"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,12})?(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value_status": {
+            "enum": [
+              "not_assessed",
+              "missing",
+              "outside_interchange",
+              "declared_scalar_only"
+            ]
+          },
+          "reference_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "boot_claim": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "monotonic_tick_ns_dec": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,19})(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quality_claim": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uncertainty": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "unknown"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "value",
+                      "unit",
+                      "method_ref"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "standard_uncertainty"
+                      },
+                      "value": {
+                        "type": "string",
+                        "pattern": "^-?(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,12})?(?![\\s\\S])"
+                      },
+                      "unit": {
+                        "enum": [
+                          "rad",
+                          "m"
+                        ]
+                      },
+                      "method_ref": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "ref",
+                          "raw_sha256"
+                        ],
+                        "properties": {
+                          "ref": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512
+                          },
+                          "raw_sha256": {
+                            "type": "string",
+                            "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "instrument_claim_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method_ref_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "missing_evidence_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "raw_sha256"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+          },
+          "raw_sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 128,
+      "uniqueItems": true
+    },
+    "pair_status": {
+      "enum": [
+        "not_terminal_candidate",
+        "withheld_for_review",
+        "source_unresolved",
+        "declared_pair_metadata_only",
+        "ambiguous_declared_pair",
+        "incomplete_or_unresolved"
+      ]
+    },
+    "pair": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_event",
+            "reference_event"
+          ],
+          "properties": {
+            "observation_event": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "raw_sha256"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+                },
+                "raw_sha256": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+                }
+              }
+            },
+            "reference_event": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "raw_sha256"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+                },
+                "raw_sha256": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "qualified_measurement_time": {
+      "type": "null"
+    },
+    "freshness": {
+      "const": "UNKNOWN"
+    },
+    "physical_execution": {
+      "const": "HOLD"
+    },
+    "review_status": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grants_authority",
+        "source_verified",
+        "historical_subject_verified",
+        "physical_identity_verified",
+        "encoder_binding_verified",
+        "native_encoder_resolution_verified",
+        "origin_verified",
+        "independent_reference_verified",
+        "current_access_verified",
+        "time_qualified",
+        "freshness_verified",
+        "metrology_certified",
+        "applicability_verified",
+        "safe_limits_verified",
+        "procedure_execution_enabled",
+        "profile_committed",
+        "actuation_enabled"
+      ],
+      "properties": {
+        "grants_authority": {
+          "const": false
+        },
+        "source_verified": {
+          "const": false
+        },
+        "historical_subject_verified": {
+          "const": false
+        },
+        "physical_identity_verified": {
+          "const": false
+        },
+        "encoder_binding_verified": {
+          "const": false
+        },
+        "native_encoder_resolution_verified": {
+          "const": false
+        },
+        "origin_verified": {
+          "const": false
+        },
+        "independent_reference_verified": {
+          "const": false
+        },
+        "current_access_verified": {
+          "const": false
+        },
+        "time_qualified": {
+          "const": false
+        },
+        "freshness_verified": {
+          "const": false
+        },
+        "metrology_certified": {
+          "const": false
+        },
+        "applicability_verified": {
+          "const": false
+        },
+        "safe_limits_verified": {
+          "const": false
+        },
+        "procedure_execution_enabled": {
+          "const": false
+        },
+        "profile_committed": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        }
+      }
+    }
+  }
+}
