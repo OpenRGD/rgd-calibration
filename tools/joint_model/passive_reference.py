@@ -200,12 +200,20 @@ class Reviewer:
                         "PASSIVE_COORDINATE_OR_FRAME_MISMATCH")
             else:
                 require(x["record_kind"]=="owner_observation_unresolved","NATIVE_OWNER_CONTRACT_REQUIRED")
+                encoder=model["encoder"]
+                require(encoder is not None and x["coordinate_ref"]==encoder["sensed_coordinate_ref"],
+                        "NATIVE_DECLARED_COORDINATE_MISMATCH")
+                typed.coordinate(model,x)
             r=x["reference_reading"]
             require((r is not None)==(x["record_kind"]=="independent_reference_declaration"),
                     "REFERENCE_DECLARATION_PRESENCE")
             if r is not None:
                 require(x["role"]=="independent_reference" and r["original_artifact"]==
                         {"ref":e["source_ref"],"raw_sha256":e["content_sha256"]},"REFERENCE_ORIGINAL_ARTIFACT_MISMATCH")
+                require(r["unit"]==("rad" if jc["kind"]=="angular" else "m"),"REFERENCE_UNIT_MISMATCH")
+                u=r["uncertainty"]
+                if u["kind"]=="standard_uncertainty":
+                    require(u["unit"]==r["unit"] and Decimal(u["value"])>=0,"REFERENCE_UNCERTAINTY_MISMATCH")
             if x["record_kind"] in ("legacy_cal_position","console_design_observation"):
                 require(x["role"]=="joint_coordinate_observation","POSITION_NOT_NATIVE_OR_INDEPENDENT_REFERENCE")
             row={"evidence_event":refs[key],"role":x["role"],"record_kind":x["record_kind"],
@@ -236,7 +244,8 @@ class Reviewer:
             # independence and is not itself an estimate input conversion.
             observations=[r for r in rows if r["status"]=="legacy_position_claim_only" and r["value"] is not None
                           and r["reference_kind"] in ABSOLUTE and r["quality_claim"]=="legacy_evidence_ids_present"
-                          and r["monotonic_tick_ns_dec"] is not None]
+                          and r["monotonic_tick_ns_dec"] is not None and
+                          records[r["evidence_event"]["event_id"]]["payload"]["clock_domain_ref"] is not None]
             references=[r for r in rows if r["status"]=="reference_transcription_only" and
                         r["uncertainty"]["kind"]=="standard_uncertainty"]
             pairs=[]
