@@ -96,7 +96,9 @@ class Tests(unittest.TestCase):
         q={"schema_version":"cal.passive-reference-review.v0.1-candidate",
            "procedure_binding_raw_sha256":p.sha(raw(b)),"manifest_raw_sha256":p.sha(raw(c.m)),
            "selected_estimate":est,"links":links,"grants_authority":False}
-        return q,b,c,packets
+        # Detach the wire request and binding from fixture chain objects.
+        # Negative mutations must change only the selected artifact.
+        return cp(q),cp(b),c,packets
 
     def call(self,f,**kw):
         q,b,c,packets=f

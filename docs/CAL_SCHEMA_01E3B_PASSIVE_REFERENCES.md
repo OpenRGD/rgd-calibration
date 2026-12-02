@@ -32,6 +32,6 @@ Only RANGE/DATUM terminal candidate and one selected estimate in joint-output co
 
 ## Tests and follow-on
 
-31 new methods normal/-O, actual pinned schemas and existing CAL/Core/EVOL/History reviewers, retained 223 methods, Python 3.10/3.12. Synthetic values only; not a replay of a real capture. No new canonical units, profile, runtime or Registry changes.
+31 new methods normal/-O (initial CI found two negative fixtures shared Python reference objects; detached request/binding copies so only the intended bytes change; no reviewer guard relaxed), actual pinned schemas and existing CAL/Core/EVOL/History reviewers, retained 223 methods, Python 3.10/3.12. Synthetic values only; not a replay of a real capture. No new canonical units, profile, runtime or Registry changes.
 
 **E.3B.2 — Owner-Admitted Joint/Encoder Evidence Exchange:** actual owner original/normalized representation, exact native units and coordinate, boot/session/sequence, source/firmware/slot binding, access/purpose, quality/unavailable, independent instrument original decoder/method and time qualification. Require owner response and actual fixture exchange; no fabricated source/credential or extra device reader. E.3C independent metrological methods and comparison/uncertainty, E.3D existing Studio read-side integration, E.3E actual non-actuating pilot only with owner and physical acceptance. No claim real acquisition completed. 01D authority gates and #16/#17 independent.
