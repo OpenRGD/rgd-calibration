@@ -1,0 +1,115 @@
+name: CAL-SCHEMA-01E.3B.2A owner evidence negative exchange
+on:
+  pull_request:
+    paths:
+      - 'tools/joint_model/passive_reference.py'
+      - 'tests/test_cal_owner_evidence_exchange.py'
+      - 'tools/joint_model/schemas/passive-reference*'
+      - 'tests/test_cal_passive_reference.py'
+      - 'docs/CAL_SCHEMA_01E3B2_OWNER_EXCHANGE.md'
+      - '.github/workflows/cal-schema-01e3b2.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/joint_model/passive_reference.py'
+      - 'tests/test_cal_owner_evidence_exchange.py'
+      - 'tools/joint_model/schemas/passive-reference*'
+      - 'tests/test_cal_passive_reference.py'
+      - 'docs/CAL_SCHEMA_01E3B2_OWNER_EXCHANGE.md'
+      - '.github/workflows/cal-schema-01e3b2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-model:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CAL_01E3B2_RI: ${{ github.workspace }}/_schema01e3b2/ri
+      CAL_01E3B_POSITION: ${{ github.workspace }}/_schema01e3b2/position
+      CAL_01E3B_CONSOLE: ${{ github.workspace }}/_schema01e3b2/console
+      CAL_01D2_HISTORY: ${{ github.workspace }}/_schema01e3b2/history
+      EVOL_CORE_CHECKOUT: ${{ github.workspace }}/_schema01e3b2/core
+      CAL_01E1_EVOL: ${{ github.workspace }}/_schema01e3b2/evol
+      CAL_01E1_STANDARD: ${{ github.workspace }}/_schema01e3b2/standard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 06fd57f37b7dd810734873608e694e105258e0e0
+          path: _schema01e3b2/core
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: 74256e7b4e675f437d79a011a5ea04fd441aec01
+          path: _schema01e3b2/evol
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: afe1a831b950a4e6560f0285a0103fc4eaa343b7
+          path: _schema01e3b2/standard
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/openrgd
+          ref: e793d29ea51b95635ed052e55feb88a56853bf34
+          path: _schema01e3b2/history
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: 292d42aab5e04392b736693233811734bffb603e
+          path: _schema01e3b2/position
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-console
+          ref: b331dd32415eeda0d107676920a6dea91170cc4f
+          path: _schema01e3b2/console
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: bb8a48037bd309d739b66ca36132bb2e6b288b38
+          path: _schema01e3b2/ri
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e _schema01e3b2/core 'jsonschema==4.23.0'
+      - name: Actual RI owner-source negative exchange
+        run: |
+          python -B -m unittest discover -s tests -p test_cal_owner_evidence_exchange.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_owner_evidence_exchange.py -v
+      - name: Actual legacy schema / CAL passive-reference exchange
+        run: |
+          python -B -m unittest discover -s tests -p test_cal_passive_reference.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_passive_reference.py -v
+          python -B -m unittest discover -s tests -p test_cal_procedure_registry.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_procedure_registry.py -v
+          python -B -m unittest discover -s tests -p test_cal_joint_typed_session.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_joint_typed_session.py -v
+          python -B -m unittest discover -s tests -p test_cal_joint_correction.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_joint_correction.py -v
+          python -B -m unittest discover -s tests -p test_cal_joint_model.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_joint_model.py -v
+      - name: Original owner and CAL candidate regression
+        run: |
+          python -B _schema01e3b2/evol/contracts/evolution/v0.2.0/foundation_conformance.py
+          python -B -m unittest discover -s tests -p test_cal_session_review.py -v
+          python -B -m unittest discover -s tests -p test_cal_parameter_register.py -v
+          python -B -m unittest discover -s tests -p test_scoped_twin_comparison.py -v
+      - name: Original RI A04 independent owner conformance
+        run: |
+          PYTHONPATH="_schema01e3b2/ri/src" python -B _schema01e3b2/ri/tests_access/test_evidence_access.py
+          git -C _schema01e3b2/ri diff --exit-code

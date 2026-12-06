@@ -23,6 +23,7 @@ This file is a brief milestone index. The checklist contains acceptance gates, d
 | CAL-SCHEMA-01E.2B | [Shared units and versioned joint sessions](CAL_SCHEMA_01E2B_TYPED_SESSIONS.md) | Candidate / CI and owner review |
 | CAL-SCHEMA-01E.3A | [Guided procedure registry / supplied metadata review](CAL_SCHEMA_01E3A_PROCEDURES.md) | Candidate / physical execution HOLD |
 | CAL-SCHEMA-01E.3B.1 | [Supplied passive observation and independent reference review](CAL_SCHEMA_01E3B_PASSIVE_REFERENCES.md) | Candidate / acquisition HOLD |
+| CAL-SCHEMA-01E.3B.2A | [Actual owner evidence negative exchange and O01 review](CAL_SCHEMA_01E3B2_OWNER_EXCHANGE.md) | Candidate / native admission HOLD |
 | CAL-0.3A | Offline guided session engine and typed metrology contracts | Planned |
 | CAL-0.3B | Guided joint/encoder/zero/reference procedures | Planned |
 | CAL-0.3C | Guided camera, IMU, force/contact and temporal alignment | Planned |
