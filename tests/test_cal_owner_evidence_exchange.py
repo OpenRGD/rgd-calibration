@@ -11,7 +11,6 @@ from pathlib import Path
 import sys
 import unittest
 from unittest.mock import patch
-from dataclasses import replace
 from jsonschema import ValidationError
 
 import test_cal_passive_reference as cal_fixture
@@ -31,7 +30,6 @@ from reality_ingress.evidence import EvidenceStore, IntegrityError
 raw=p.encode
 cp=cal_fixture.cp
 PURPOSE="calibration"
-assert_paths=(access, owner_fixture)
 # Use an explicit runtime guard, not assert, so -O runs retain the boundary.
 p.require(Path(access.__file__).resolve().is_relative_to(RI/"src/reality_ingress") and
           Path(owner_fixture.__file__).resolve().is_relative_to(RI/"tests_access"),
@@ -272,15 +270,55 @@ class Tests(unittest.TestCase):
             self.cal.call(f)
 
     def test_independent_reference_label_not_instrument_decode(self):
-        # Even actual owner-local generic payload bytes cannot certify an
-        # opaque reference transcription. The B.1 native path stays unresolved.
+        # Even genuine RI canonical bytes may be relabelled by a caller in
+        # an opaque transcription claim. The B.1 reviewer must never treat
+        # that local metadata pairing as verified instrument independence.
         row,_,_=self.generic()
-        f=self.cal.fixture(pos=canonical_json(row),kind="owner_observation_unresolved",
-                            pid="CAL-PROC-ENCODER-01")
-        out=self.cal.call(f)
+        content=canonical_json(row)
+        position_bytes=cal_fixture.position()
+        pid="CAL-PROC-RANGE-01"
+        c,roles=self.cal.f.chain(pid)
+        c.prepare()
+        def add_bytes(data,role,source,purpose,origin):
+            e={"source_ref":source,"content_sha256":p.sha(data),
+               "digest_interpretation":"raw_bytes_sha256_review","origin":origin,"purpose":purpose,
+               "source_time_ref":None,"clock_domain_ref":"fixture-clock","boot_ref":"fixture-boot"}
+            ref=c.add("evidence",e)
+            roles.append({"evidence_event":ref,"role":role})
+            return ref
+        a=add_bytes(position_bytes,"joint_coordinate_observation","fixture-position","estimation","unknown")
+        m=add_bytes(b"fixture method","method_context","fixture-method","estimation","derived")
+        c.add("begin_estimation",{})
+        est=c.estimate_value(self.cal.f.f.value("joint.observed_range_lower","0.125","rad"),[a,m])
+        c.add("begin_validation",{})
+        r=add_bytes(content,"independent_reference","fixture-generic-ri-record","validation","human_measurement")
+        c.validations.append(c.add("validation",{"estimate_ref":est,"method":"independent_reference",
+            "protocol_ref":cal_fixture.art("protocol"),"reported_outcome":"pass_claim",
+            "evidence_refs":[r],"comparison_request":None}))
+        c.finish_all()
+        b=self.cal.f.bind(c,roles,pid)
+        q={"schema_version":"cal.passive-reference-review.v0.1-candidate",
+           "procedure_binding_raw_sha256":p.sha(raw(b)),"manifest_raw_sha256":p.sha(raw(c.m)),
+           "selected_estimate":est,"links":[
+               {"evidence_event":a,"role":"joint_coordinate_observation","record_kind":"legacy_cal_position",
+                "source_claim_ref":"fixture-position","joint_ref":"axis","coordinate_ref":"joint-axis",
+                "frame_ref":"joint-frame","reference_reading":None},
+               {"evidence_event":r,"role":"independent_reference","record_kind":"independent_reference_declaration",
+                "source_claim_ref":"fixture-transcription","joint_ref":"axis","coordinate_ref":"joint-axis",
+                "frame_ref":"joint-frame","reference_reading":{
+                    "original_artifact":{"ref":"fixture-generic-ri-record","raw_sha256":p.sha(content)},
+                    "reading_value":"0.124","unit":"rad","uncertainty":{"kind":"standard_uncertainty",
+                        "value":"0.001","unit":"rad","method_ref":cal_fixture.art("uncertainty")},
+                    "instrument_claim":cal_fixture.art("unverified-instrument"),
+                    "method_ref":cal_fixture.art("unverified-method"),"reference_kind":"external_measurement_claim"}}],
+           "grants_authority":False}
+        out=self.cal.call((cp(q),cp(b),c,{a["event_id"]:position_bytes,r["event_id"]:content}))
+        self.assertEqual(out["pair_status"],"declared_pair_metadata_only")
         self.assertEqual(out["observations"][1]["status"],"reference_transcription_only")
         self.assertFalse(out["authority"]["independent_reference_verified"])
-        self.assertIsNone(out["pair"])
+        self.assertFalse(out["authority"]["metrology_certified"])
+        self.assertFalse(out["authority"]["origin_verified"])
+        self.assertIsNone(out["qualified_measurement_time"])
 
     def test_core_d_hold_on_owner_bytes_precedes_cal_parser(self):
         _,_,ref=self.generic()
