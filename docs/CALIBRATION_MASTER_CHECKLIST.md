@@ -195,8 +195,9 @@ A merged candidate **does not** turn RI's independent [Draft PR #4](https://gith
 - [x] 01E.1: [Joint and actuator parameter model](CAL_SCHEMA_01E1_JOINT_MODEL.md), #26 merged after 17/17 CI; owner adoption pending.
 - [x] 01E.2A: [Exact nominal and typed scalar correction reconciliation, legacy session bridge](CAL_SCHEMA_01E2_CORRECTIONS.md), #27 merged after 18/18 CI; candidate only.
 - [x] 01E.2B: [Shared units and versioned joint session review](CAL_SCHEMA_01E2B_TYPED_SESSIONS.md), #28 merged after 20/20 CI; Core vocabulary and consumer adoption pending.
-- [ ] 01E.3A: [Guided procedure registry and exact session role coverage](CAL_SCHEMA_01E3A_PROCEDURES.md); candidate CI, all physical execution HOLD.
-- [ ] 01E.3B: Owner-admitted passive observation and independent reference binding.
+- [x] 01E.3A: [Guided procedure registry and exact session role coverage](CAL_SCHEMA_01E3A_PROCEDURES.md), #29 merged after 20/20 CI; all physical execution HOLD.
+- [ ] 01E.3B.1: [Supplied passive observation and independent reference review](CAL_SCHEMA_01E3B_PASSIVE_REFERENCES.md); candidate CI, actual acquisition HOLD.
+- [ ] 01E.3B.2: Owner-admitted original/normalized joint and native encoder evidence exchange, actual reference instrument and time/subject/access binding.
 - [ ] 01E.3C: Independent procedure method, uncertainty and validation conformance.
 - [ ] 01E.3D: Versioned Calibration Studio candidate integration.
 - [ ] 01E.3E: Actual non-actuating robot pilot, only after explicit owner and physical acceptance.

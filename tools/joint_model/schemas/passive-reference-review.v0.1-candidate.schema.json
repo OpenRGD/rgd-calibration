@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:cal:passive-reference-review:v0.1-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "procedure_binding_raw_sha256",
+    "manifest_raw_sha256",
+    "selected_estimate",
+    "links",
+    "grants_authority"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cal.passive-reference-review.v0.1-candidate"
+    },
+    "procedure_binding_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "manifest_raw_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "selected_estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "raw_sha256"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_event",
+          "role",
+          "record_kind",
+          "source_claim_ref",
+          "joint_ref",
+          "coordinate_ref",
+          "frame_ref",
+          "reference_reading"
+        ],
+        "properties": {
+          "evidence_event": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "raw_sha256"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+              },
+              "raw_sha256": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+              }
+            }
+          },
+          "role": {
+            "enum": [
+              "native_encoder_observation",
+              "joint_coordinate_observation",
+              "independent_reference"
+            ]
+          },
+          "record_kind": {
+            "enum": [
+              "legacy_cal_position",
+              "console_design_observation",
+              "independent_reference_declaration",
+              "owner_observation_unresolved"
+            ]
+          },
+          "source_claim_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "joint_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+          },
+          "coordinate_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+          },
+          "frame_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+          },
+          "reference_reading": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "original_artifact",
+                  "reading_value",
+                  "unit",
+                  "uncertainty",
+                  "instrument_claim",
+                  "method_ref",
+                  "reference_kind"
+                ],
+                "properties": {
+                  "original_artifact": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "ref",
+                      "raw_sha256"
+                    ],
+                    "properties": {
+                      "ref": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "raw_sha256": {
+                        "type": "string",
+                        "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+                      }
+                    }
+                  },
+                  "reading_value": {
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,12})?(?![\\s\\S])"
+                  },
+                  "unit": {
+                    "enum": [
+                      "rad",
+                      "m"
+                    ]
+                  },
+                  "uncertainty": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "unknown"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "value",
+                          "unit",
+                          "method_ref"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "standard_uncertainty"
+                          },
+                          "value": {
+                            "type": "string",
+                            "pattern": "^-?(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,12})?(?![\\s\\S])"
+                          },
+                          "unit": {
+                            "enum": [
+                              "rad",
+                              "m"
+                            ]
+                          },
+                          "method_ref": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "ref",
+                              "raw_sha256"
+                            ],
+                            "properties": {
+                              "ref": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 512
+                              },
+                              "raw_sha256": {
+                                "type": "string",
+                                "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "instrument_claim": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "ref",
+                      "raw_sha256"
+                    ],
+                    "properties": {
+                      "ref": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "raw_sha256": {
+                        "type": "string",
+                        "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+                      }
+                    }
+                  },
+                  "method_ref": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "ref",
+                      "raw_sha256"
+                    ],
+                    "properties": {
+                      "ref": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "raw_sha256": {
+                        "type": "string",
+                        "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+                      }
+                    }
+                  },
+                  "reference_kind": {
+                    "const": "external_measurement_claim"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "grants_authority": {
+      "const": false
+    }
+  }
+}
