@@ -1,0 +1,79 @@
+name: CAL-021-D.4D.2 Independent integration replay
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cal-021-d4d2-replay.yml'
+      - 'scripts/replay_d4d2_integration.py'
+      - 'tests/test_d4d2_replay.py'
+      - 'docs/CAL_021_D4D2_INDEPENDENT_REPLAY.md'
+  pull_request:
+    paths:
+      - '.github/workflows/cal-021-d4d2-replay.yml'
+      - 'scripts/replay_d4d2_integration.py'
+      - 'tests/test_d4d2_replay.py'
+      - 'docs/CAL_021_D4D2_INDEPENDENT_REPLAY.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      REPLAY_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-modules
+          ref: 0268b3748042d04fd3561553616388368881e04a
+          path: _d4d2/registry
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: 292d42aab5e04392b736693233811734bffb603e
+          path: _d4d2/accepted
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: d4ead1d0907530c210a4350027521ceb87377fbb
+          path: _d4d2/owner
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-console
+          ref: adad4e70d4202a8e6fc20c51a3fea37650f81a17
+          path: _d4d2/console
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: OpenRGD/rgd-console
+          ref: dba4e7d7ed4bcef4f57d8a1510dbaad0f9a96fb9
+          path: _d4d2/previous-console
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup toolchain install 1.90.0 --profile minimal
+      - run: python -m pip install 'jsonschema[format]==4.23.0'
+      - name: Evidence gate negative tests (normal and optimized)
+        run: |
+          python -B -m unittest discover -s tests -p test_d4d2_replay.py -v
+          python -O -B -m unittest discover -s tests -p test_d4d2_replay.py -v
+      - name: Replay actual installer and actual Console API/Agent in independent private prefixes
+        run: |
+          python -B scripts/replay_d4d2_integration.py --checkouts _d4d2 --evidence _d4d2/evidence/replay.json
+      - name: Retain unsigned review record only (no binaries, catalog or host data)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cal-d4d2-independent-replay
+          path: _d4d2/evidence/replay.json
+          if-no-files-found: error
+          retention-days: 30

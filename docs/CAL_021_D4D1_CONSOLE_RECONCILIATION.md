@@ -40,6 +40,8 @@ D.4B remains open. The [original Registry request](https://github.com/OpenRGD/rg
 
 ## D.4D.2 independent replay and exit criteria
 
+Implementation and review plan: [Independent Integration Replay](CAL_021_D4D2_INDEPENDENT_REPLAY.md).
+
 1. Replay D.4A and the actual pinned Console D.4C workflow with the exact old/new package, legacy Registry, previous Console Agent and original helper pins above. Compare schemas byte-for-byte and record actual job/run IDs, exact source identities, receipt/binary checks, legacy and versioned cache separation, refusal and explicit rollback. A bootstrap replay may proceed immediately but does not close D.4B.
 2. Obtain Registry owner disposition: approved private descriptor/catalog snapshot identity, source/build provenance policy for pinned Git/Cargo or explicit unsupported result, generated-index and trust/ledger boundary, preserved 0.2.0 and exact 0.2.1 pin. Rerun actual installation/consumer cases against the approved private catalog or hold this gate if unsupported. No publish, no automatic enrollment.
 3. Record Manager return on exact discovery/lock identity, catalog/profile separation, no provider fallback, local receipt/hash boundary and version selection. Evaluate the later installer adapter separately; no fake install implementation and no dependency on unfinished Manager runtime for the legacy replay.
